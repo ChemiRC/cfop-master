@@ -50,7 +50,7 @@ function getMoveColorClasses(move: string, isActive: boolean, isDone: boolean): 
  * 2) Codificación semántica por tipo de giro (Normal #FAFAFA, Prima ámbar, Doble 180° cian, Wide/Rotación cursiva en pill)
  * 3) Karaoke / Step Highlight sincronizado con el visor 3D y auto-scroll horizontal en móvil
  */
-export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = ({
+export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
   alg,
   compact = false,
   activeMoveIndex = -1,
@@ -200,4 +200,6 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = ({
       })}
     </div>
   );
-};
+});
+
+AlgNotationBadges.displayName = 'AlgNotationBadges';

@@ -19,19 +19,6 @@ export const OLL_SUBCATEGORIES: string[] = [
   'I Shapes',
 ];
 
-export const TWO_LOOK_OLL_IDS = new Set<string>([
-  'oll-02',
-  'oll-44',
-  'oll-45',
-  'oll-21',
-  'oll-22',
-  'oll-23',
-  'oll-24',
-  'oll-25',
-  'oll-26',
-  'oll-27',
-]);
-
 export const OLL_CASES: CfopCase[] = [
   {
     id: 'oll-01',
@@ -39,14 +26,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Runway (Punto + 2 Barras Laterales)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "R U2 R2 F R F' U2 R' F R F'",
     altAlgs: [
       "y R U' R2 D' r U' r' D R2 U R'",
       "f R U R' U' R f' U' r' U' R U M'",
     ],
-    setup: "F R' F' R U2' F R' F' R2' U2' R'",
     recognition:
       'Solo el centro amarillo arriba; dos barras laterales 1×3 completas en izquierda y derecha.',
     explanation:
@@ -62,7 +47,6 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Zamboni (Punto + Barra y Faros)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: true,
     alg: "y' R U' R2 D' r U r' D R2 U R'",
     altAlgs: [
@@ -70,7 +54,6 @@ export const OLL_CASES: CfopCase[] = [
       "F R U R' U' F' f R U R' U' f'",
       "y r U r' U2 R U2 R' U2 r U' r'",
     ],
-    setup: "f U R U' R' f' F U R U' R' F'",
     recognition:
       'Solo el centro amarillo arriba; barra 1×3 a la izquierda y dos faros laterales.',
     explanation:
@@ -86,14 +69,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Mouse (Punto + Esquina Abajo-Der)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "y' f R U R' U' f' U' F R U R' U' F'",
     altAlgs: [
       "y R' F2 R2 U2 R' F R U2 R2 F2 R",
       "r' R2 U R' U r U2 r' U M'",
     ],
-    setup: "F U R U' R' F' U f U R U' R' f' y",
     recognition:
       'Punto central con una sola esquina amarilla orientada (bloque diagonal de 2 piezas).',
     explanation:
@@ -109,14 +90,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Mouse (Punto + Esquina Abajo-Izq)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "y' R' F2 R2 U2 R' F' R U2 R2 F2 R",
     altAlgs: [
       "y' f R U R' U' f' U F R U R' U' F'",
       "R' F R F' U' S R' U' R U R S'",
     ],
-    setup: "F U R U' R' F' U' f U R U' R' f' y",
     recognition:
       'Espejo de OLL 03: punto central con 1 esquina orientada.',
     explanation:
@@ -132,14 +111,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Right Back Wide Antisune (Cuadrado 2×2)',
     stage: 'OLL',
     category: 'Square',
-    subcategory: 'Square',
     twoLook: false,
     alg: "r' U2 R U R' U r",
     altAlgs: [
       "y2 l' U2 L U L' U l",
       "y2 R' F2 r U r' F R",
     ],
-    setup: "r' U' R U' R' U2' r",
     recognition:
       'Cuadrado amarillo 2×2 en la esquina trasera-izquierda (UBL).',
     explanation:
@@ -155,14 +132,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Right Front Wide Antisune (Cuadrado 2×2)',
     stage: 'OLL',
     category: 'Square',
-    subcategory: 'Square',
     twoLook: false,
     alg: "r U2 R' U' R U' r'",
     altAlgs: [
       "F U' R2 D R' U' R D' R2 U F'",
       "y2 l U2 L' U' L U' l'",
     ],
-    setup: "r U R' U R U2' r'",
     recognition:
       'Cuadrado amarillo 2×2 en la esquina frontal-izquierda (ULF).',
     explanation:
@@ -178,14 +153,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Wide Sune (Rayo Pequeño Derecho)',
     stage: 'OLL',
     category: 'Small Lightning Bolts',
-    subcategory: 'Small Lightning Bolts',
     twoLook: false,
     alg: "r U R' U R U2 r'",
     altAlgs: [
       "S' R U R' U R U2 R' U S",
       "L' U2 L U2 L F' L' F",
     ],
-    setup: "r U2' R' U' R U' r'",
     recognition:
       'Rayo pequeño con esquina orientada adelante-izquierda (ULF) y barra lateral a la derecha.',
     explanation:
@@ -201,14 +174,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Left Wide Sune (Rayo Pequeño Izquierdo)',
     stage: 'OLL',
     category: 'Small Lightning Bolts',
-    subcategory: 'Small Lightning Bolts',
     twoLook: false,
     alg: "y2 r' U' R U' R' U2 r",
     altAlgs: [
       "l' U' L U' L' U2 l",
       "R U2 R' U2 R' F R F'",
     ],
-    setup: "r' U2' R U R' U r y2'",
     recognition:
       'Rayo pequeño espejo de OLL 07 con esquina orientada adelante-derecha (UFR).',
     explanation:
@@ -224,14 +195,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Kite (Pez Derecho)',
     stage: 'OLL',
     category: 'Fish',
-    subcategory: 'Fish',
     twoLook: false,
     alg: "y R U R' U' R' F R2 U R' U' F'",
     altAlgs: [
       "R U2 R' U' S' R U' R' S",
       "y' L' U' L U' L F' L' F L' U2 L",
     ],
-    setup: "F U R U' R2' F' R U R U' R' y'",
     recognition:
       'Forma de pez/cometa con 1 esquina orientada y dos aristas adyacentes.',
     explanation:
@@ -247,14 +216,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Kite (Pez Izquierdo)',
     stage: 'OLL',
     category: 'Fish',
-    subcategory: 'Fish',
     twoLook: false,
     alg: "R U R' U R' F R F' R U2 R'",
     altAlgs: [
       "y F U F' R' F R U' R' F' R",
       "y M' R' U2 R U R' U R U M",
     ],
-    setup: "R U2' R' F R' F' R U' R U' R'",
     recognition:
       'Forma de pez espejo de OLL 09 con la esquina aislada atrás-derecha (UBR).',
     explanation:
@@ -270,14 +237,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Downstairs (Rayo Pequeño Derecho Largo)',
     stage: 'OLL',
     category: 'Small Lightning Bolts',
-    subcategory: 'Small Lightning Bolts',
     twoLook: false,
     alg: "r' R2 U R' U R U2 R' U M'",
     altAlgs: [
       "y2 r U R' U R' F R F' R U2 r'",
       "M R U R' U R U2 R' U M'",
     ],
-    setup: "M U' R U2' R' U' R U' R2' r",
     recognition:
       'Rayo pequeño con esquina orientada adelante-izquierda y barra 2×1 trasera.',
     explanation:
@@ -293,14 +258,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Upstairs (Rayo Pequeño Izquierdo Largo)',
     stage: 'OLL',
     category: 'Small Lightning Bolts',
-    subcategory: 'Small Lightning Bolts',
     twoLook: false,
     alg: "y' M' R' U' R U' R' U2 R U' M",
     altAlgs: [
       "F R U R' U' F' U F R U R' U' F'",
       "y' S R' U' R U' R' U2 R U2 S'",
     ],
-    setup: "F U R U' R' F' U' F U R U' R' F'",
     recognition:
       'Rayo pequeño espejo de OLL 11.',
     explanation:
@@ -316,14 +279,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Gun (Caballo Derecho)',
     stage: 'OLL',
     category: 'Knight Move',
-    subcategory: 'Knight Move',
     twoLook: false,
     alg: "F U R U2 R' U' R U R' F'",
     altAlgs: [
       "F U R U' R2 F' R U R U' R'",
       "r U' r' U' r U r' F' U F",
     ],
-    setup: "F' U' F r U' r' U r U r'",
     recognition:
       'Línea horizontal 1×3 con 1 esquina conectada adelante-izquierda (ULF) y faros al frente.',
     explanation:
@@ -339,14 +300,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Gun (Caballo Izquierdo)',
     stage: 'OLL',
     category: 'Knight Move',
-    subcategory: 'Knight Move',
     twoLook: false,
     alg: "R' F R U R' F' R F U' F'",
     altAlgs: [
       "r U R' U' r' F R2 U R' U' F'",
       "l' U l U l' U' l F U' F'",
     ],
-    setup: "F U F' R' F R U' R' F' R",
     recognition:
       'Línea horizontal 1×3 con 1 esquina conectada adelante-derecha (UFR) y faros al frente.',
     explanation:
@@ -362,14 +321,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Squeegee Izquierdo (Caballo sin Faros)',
     stage: 'OLL',
     category: 'Knight Move',
-    subcategory: 'Knight Move',
     twoLook: false,
     alg: "r' U' r R' U' R U r' U r",
     altAlgs: [
       "y2 l' U' l L' U' L U l' U l",
       "r' U' M' U' R U r' U r",
     ],
-    setup: "r' U' r U' R' U R r' U r",
     recognition:
       'Forma de caballo (L de 4 piezas) con esquina orientada atrás-derecha (UBR) y barra lateral a la derecha.',
     explanation:
@@ -385,14 +342,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Squeegee Derecho (Caballo sin Faros)',
     stage: 'OLL',
     category: 'Knight Move',
-    subcategory: 'Knight Move',
     twoLook: false,
     alg: "r U r' R U R' U' r U' r'",
     altAlgs: [
       "r U M U R' U' r U' r'",
       "y2 R' F R U R' U' F' R U' R' U2 R",
     ],
-    setup: "r U r' U R U' R' r U' r'",
     recognition:
       'Forma de caballo espejo de OLL 15 con esquina orientada atrás-izquierda (UBL).',
     explanation:
@@ -408,14 +363,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Slash / Diagonal (Punto + 2 Esquinas Diagonales)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "R U R' U R' F R F' U2 R' F R F'",
     altAlgs: [
       "y2 F R' F' R U S' R U' R' S",
       "y2 F R' F' R2 r' U R U' R' U' M'",
     ],
-    setup: "F R' F' R U2' F R' F' R U' R U' R'",
     recognition:
       'Diagonal amarilla de 3 piezas (ULF, centro, UBR) sin ninguna arista orientada.',
     explanation:
@@ -431,14 +384,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Crown (Punto + 2 Esquinas + Faros)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "y R U2 R2 F R F' U2 M' U R U' r'",
     altAlgs: [
       "r U R' U R U2 r2 U' R U' R' U2 r",
       "y F S' R U' R' S R U2 R' U' F'",
     ],
-    setup: "r' U2' R U R' U r2' U2' R' U' R U' r'",
     recognition:
       'Punto central con las 2 esquinas de un lado orientadas y faros en las dos esquinas restantes.',
     explanation:
@@ -454,14 +405,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Bunny (Punto + 2 Esquinas sin Faros)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "y S' R U R' S U' R' F R F'",
     altAlgs: [
       "M U R U R' U' M' R' F R F'",
       "R' U2 F R U R' U' F2 U2 F R",
     ],
-    setup: "F R' F' R M U R U' R' U' M'",
     recognition:
       'Punto central con 2 esquinas adyacentes orientadas y las otras 2 mirando hacia lados opuestos.',
     explanation:
@@ -477,14 +426,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'X-Shape / Checkers (4 Esquinas, 0 Aristas)',
     stage: 'OLL',
     category: 'Dot',
-    subcategory: 'Dot',
     twoLook: false,
     alg: "r U R' U' M2 U R U' R' U' M'",
     altAlgs: [
       "M' U2 M U2 M' U M U2 M' U2 M",
       "S' R U R' S U' M' U R U' r'",
     ],
-    setup: "r U R' U' M2' U R U' R' U' M'",
     recognition:
       'X amarilla completa (las 4 esquinas orientadas y las 4 aristas volteadas).',
     explanation:
@@ -500,14 +447,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'H / Double Sune (Cruz + Faros Dobles)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "R U R' U R U' R' U R U2 R'",
     altAlgs: [
       "y R U2 R' U' R U R' U' R U' R'",
       "y F R U R' U' R U R' U' R U R' U' F'",
     ],
-    setup: "R U R' U R U' R' U R U2' R' y'",
     recognition:
       'Cruz amarilla completa con dos pares de faros opuestos.',
     explanation:
@@ -523,14 +468,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Pi / Bruno (Cruz + Faros a la Izquierda)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "R U2 R2 U' R2 U' R2 U2 R",
     altAlgs: [
       "R' U2 R2 U R2 U R2 U2 R'",
       "f R U R' U' S' R U R' U' F'",
     ],
-    setup: "R' U2' R2' U R2' U R2' U2' R'",
     recognition:
       'Cruz amarilla completa; un par de faros a la izquierda (L) y dos stickers opuestos a la derecha (R).',
     explanation:
@@ -546,14 +489,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'U / Headlights (Cruz + Faros Frontales)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "R2 D R' U2 R D' R' U2 R'",
     altAlgs: [
       "y2 R2 D' R U2 R' D R U2 R",
       "R U R' U R U2 R2 U' R U' R' U2 R",
     ],
-    setup: "R U2' R D R' U2' R D' R2'",
     recognition:
       'Cruz amarilla + barra trasera 1×3; dos faros apuntando directamente hacia el FRENTE.',
     explanation:
@@ -569,14 +510,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'T / Chameleon (Cruz + Esquinas Opuestas)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "r U R' U' r' F R F'",
     altAlgs: [
       "y2 R' F' r U R U' r' F",
       "y R U R D R' U' R D' R2",
     ],
-    setup: "F R' F' r U R U' r'",
     recognition:
       'Cruz amarilla con las 2 esquinas derechas orientadas y las 2 izquierdas apuntando a F y B.',
     explanation:
@@ -592,14 +531,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'L / Bowtie (Cruz + Esquinas Diagonales)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "R U2 R D R' U2 R D' R2",
     altAlgs: [
       "y F' r U R' U' r' F R",
       "F R' F' r U R U' r'",
     ],
-    setup: "R' F' r U R U' r' F y'",
     recognition:
       'Cruz amarilla con 2 esquinas opuestas diagonalmente orientadas (corbatín).',
     explanation:
@@ -615,14 +552,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Antisune (Cruz + 1 Esquina Antihoraria)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "y R U2 R' U' R U' R'",
     altAlgs: [
       "R' U' R U' R' U2 R",
       "y2 L' U' L U' L' U2 L",
     ],
-    setup: "R U R' U R U2' R' y'",
     recognition:
       'Cruz amarilla con 1 esquina orientada; los 3 stickers laterales giran en sentido antihorario.',
     explanation:
@@ -638,14 +573,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Sune (Cruz + 1 Esquina Horaria)',
     stage: 'OLL',
     category: 'OCLL / Cross',
-    subcategory: 'OCLL / Cross',
     twoLook: true,
     alg: "R U R' U R U2 R'",
     altAlgs: [
       "y' R' U2 R U R' U R",
       "y L' U2 L U L' U L",
     ],
-    setup: "R U2' R' U' R U' R'",
     recognition:
       'Cruz amarilla con 1 esquina orientada en ULF y sticker amarillo frontal-derecho mirándote.',
     explanation:
@@ -661,14 +594,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Stealth / Arrow (2 Aristas Adyacentes)',
     stage: 'OLL',
     category: 'Corners Oriented',
-    subcategory: 'Corners Oriented',
     twoLook: false,
     alg: "r U R' U' M U R U' R'",
     altAlgs: [
       "r U R' U' r' R U R U' R'",
       "R' F R S R' F' R S'",
     ],
-    setup: "R U R' U' M' U R U' r'",
     recognition:
       'Las 4 esquinas y 2 aristas adyacentes ya están orientadas; solo faltan las aristas UF y UR.',
     explanation:
@@ -684,14 +615,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Spotted Chameleon (Awkward Derecho)',
     stage: 'OLL',
     category: 'Awkward',
-    subcategory: 'Awkward',
     twoLook: false,
     alg: "r2 D' r U r' D r2 U' r' U' r",
     altAlgs: [
       "y R U R' U' R U' R' F' U' F R U R'",
       "y S' R U R' U' R' F R F' U S",
     ],
-    setup: "M F R' F' R U R U' R' U' M'",
     recognition:
       'T asimétrica con esquina conectada y faros atrás.',
     explanation:
@@ -707,14 +636,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Spotted Chameleon (Awkward Izquierdo)',
     stage: 'OLL',
     category: 'Awkward',
-    subcategory: 'Awkward',
     twoLook: false,
     alg: "y2 F U R U2 R' U' R U2 R' U' F'",
     altAlgs: [
       "y' r' D' r U' r' D r2 U' r' U r U r'",
       "y2 F R' F R2 U' R' U' R U R' F2",
     ],
-    setup: "F U R U2' R' U R U2' R' U' F' y2'",
     recognition:
       'Espejo de OLL 29 con faros laterales.',
     explanation:
@@ -730,14 +657,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Couch (P Derecha sin Barra)',
     stage: 'OLL',
     category: 'P Shapes',
-    subcategory: 'P Shapes',
     twoLook: false,
     alg: "R' U' F U R U' R' F' R",
     altAlgs: [
       "y S R U R' U' f' U' F",
       "y2 S' L' U' L U L F' L' f",
     ],
-    setup: "R' F R U R' U' F' U R",
     recognition:
       'Forma de P con bloque 2×2 atrás-derecha y sticker frontal-izquierdo mirando al frente.',
     explanation:
@@ -753,14 +678,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Couch (P Izquierda con S)',
     stage: 'OLL',
     category: 'P Shapes',
-    subcategory: 'P Shapes',
     twoLook: false,
     alg: "S R U R' U' R' F R f'",
     altAlgs: [
       "y2 L U F' U' L' U L F L'",
       "R U B' U' R' U R B R'",
     ],
-    setup: "f R' F' R U R U' R' S'",
     recognition:
       'Forma de P con bloque 2×2 atrás-izquierda y sticker frontal-derecho mirando al frente.',
     explanation:
@@ -776,14 +699,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Key / T (Sexy + Sledge)',
     stage: 'OLL',
     category: 'T Shapes',
-    subcategory: 'T Shapes',
     twoLook: false,
     alg: "R U R' U' R' F R F'",
     altAlgs: [
       "y2 L' U' L U L F' L' F",
       "y2 r' F' r U r U' r' F",
     ],
-    setup: "F R' F' R U R U' R'",
     recognition:
       'Forma de T acostada con barra vertical a la derecha y faros adelante/atrás a la izquierda.',
     explanation:
@@ -799,14 +720,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'City (C Mirando al Frente)',
     stage: 'OLL',
     category: 'C Shapes',
-    subcategory: 'C Shapes',
     twoLook: false,
     alg: "y f R f' U' r' U' R U M'",
     altAlgs: [
       "y2 R U R2 U' R' F R U R U' F'",
       "F R U R' U' R' F' r U R U' r'",
     ],
-    setup: "F U R' U' R' F' R U R2' U' R' y2'",
     recognition:
       'Forma de C amarilla con faros en el lado abierto.',
     explanation:
@@ -822,14 +741,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Fish Salad (Pez Diagonal Largo)',
     stage: 'OLL',
     category: 'Fish',
-    subcategory: 'Fish',
     twoLook: false,
     alg: "R U2 R2 F R F' R U2 R'",
     altAlgs: [
       "f R U R' U' f' R U R' U R U2 R'",
       "R U2 R' d' R' F R U' R' F' R",
     ],
-    setup: "R U2' R' F R' F' R2' U2' R'",
     recognition:
       'Bloque 2×2 atrás-derecha con esquina diagonal adelante-izquierda orientada (sin faros).',
     explanation:
@@ -845,14 +762,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Sea Mew / Left W (W Izquierda)',
     stage: 'OLL',
     category: 'W Shapes',
-    subcategory: 'W Shapes',
     twoLook: false,
     alg: "y R U R2 F' U' F U R2 U2 R'",
     altAlgs: [
       "y2 L' U' L U' L' U L U L F' L' F",
       "y2 R U R' F' R U R' U' R' F R U' R' F R F'",
     ],
-    setup: "F' L F L' U' L' U' L U L' U L y2'",
     recognition:
       'Escalera en forma de W con bloque diagonal izquierdo.',
     explanation:
@@ -868,14 +783,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Mounted Fish (Hedgeslammer + Inverse Sexy)',
     stage: 'OLL',
     category: 'Fish',
-    subcategory: 'Fish',
     twoLook: false,
     alg: "F R' F' R U R U' R'",
     altAlgs: [
       "F R U' R' U' R U R' F'",
       "y F' r U r' U' r' F r",
     ],
-    setup: "F R U' R' U R U R' F'",
     recognition:
       'Bloque 2×2 adelante-izquierda con esquina trasera-derecha orientada.',
     explanation:
@@ -891,14 +804,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Mario / Right W (W Derecha)',
     stage: 'OLL',
     category: 'W Shapes',
-    subcategory: 'W Shapes',
     twoLook: false,
     alg: "R U R' U R U' R' U' R' F R F'",
     altAlgs: [
       "y F R U' R' S U' R U R' f'",
       "r U R' U' r' F R U R U' R' F'",
     ],
-    setup: "F R' F' R U R U R' U' R U' R'",
     recognition:
       'Escalera en forma de W apuntando arriba-izquierda.',
     explanation:
@@ -914,14 +825,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Fung (Rayo Grande Derecho)',
     stage: 'OLL',
     category: 'Big Lightning Bolts',
-    subcategory: 'Big Lightning Bolts',
     twoLook: false,
     alg: "y' f' r U r' U' r' F r S",
     altAlgs: [
       "y' R U R' F' U' F U R U2 R'",
       "y L F' L' U' L U F U' L'",
     ],
-    setup: "L U F' U' L' U L F L' y'",
     recognition:
       'Rayo grande: línea de 3 con una punta a cada lado en diagonal.',
     explanation:
@@ -937,14 +846,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Fung (Rayo Grande Izquierdo)',
     stage: 'OLL',
     category: 'Big Lightning Bolts',
-    subcategory: 'Big Lightning Bolts',
     twoLook: false,
     alg: "y R' F R U R' U' F' U R",
     altAlgs: [
       "y' f R' F' R U R U' R' S'",
       "R r D r' U r D' r' U' R'",
     ],
-    setup: "R' U' F U R U' R' F' R y'",
     recognition:
       'Rayo grande espejo de OLL 39.',
     explanation:
@@ -960,14 +867,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Dalmation (Awkward + Sune + F Sexy F\')',
     stage: 'OLL',
     category: 'Awkward',
-    subcategory: 'Awkward',
     twoLook: false,
     alg: "y2 R U R' U R U2 R' F R U R' U' F'",
     altAlgs: [
       "y2 F U R2 D R' U' R D' R2 F'",
       "y' S U' R' F' U' F U R S'",
     ],
-    setup: "F U R U' R' F' R U2' R' U' R U' R' y2'",
     recognition:
       'Forma awkward con faros mirando al frente antes de y2 (atrás tras y2).',
     explanation:
@@ -983,14 +888,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Dalmation (Awkward + Back-Antisune)',
     stage: 'OLL',
     category: 'Awkward',
-    subcategory: 'Awkward',
     twoLook: false,
     alg: "R' U' R U' R' U2 R F R U R' U' F'",
     altAlgs: [
       "y F S' R U R' U' F' U S",
       "y R' F R F' R' F R F' R U R' U' R U R'",
     ],
-    setup: "F U R U' R' F' R' U2' R U R' U R",
     recognition:
       'Forma awkward espejo de OLL 41 con faros mirando hacia el frente.',
     explanation:
@@ -1006,14 +909,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-P (P con Barra Lateral)',
     stage: 'OLL',
     category: 'P Shapes',
-    subcategory: 'P Shapes',
     twoLook: false,
     alg: "y R' U' F' U F R",
     altAlgs: [
       "y2 F' U' L' U L F",
       "f' L' U' L U f",
     ],
-    setup: "f' U' L' U L f",
     recognition:
       'Forma de P con bloque 2×2 y una barra lateral 1×3 completa.',
     explanation:
@@ -1029,14 +930,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'P-Shape / 2-Look L Pequeña (f Sexy f\')',
     stage: 'OLL',
     category: 'P Shapes',
-    subcategory: 'P Shapes',
     twoLook: true,
     alg: "f R U R' U' f'",
     altAlgs: [
       "y2 F U R U' R' F'",
       "y R U B U' B' R'",
     ],
-    setup: "f U R U' R' f'",
     recognition:
       'Forma de P con barra 1×3 a la derecha (o L pequeña en 2-Look OLL).',
     explanation:
@@ -1052,14 +951,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Suit Up / 2-Look Línea (F Sexy F\')',
     stage: 'OLL',
     category: 'T Shapes',
-    subcategory: 'T Shapes',
     twoLook: true,
     alg: "F R U R' U' F'",
     altAlgs: [
       "y R' F' U' F U R",
       "y2 f U R U' R' f'",
     ],
-    setup: "F U R U' R' F'",
     recognition:
       'Forma de T con barra lateral 1×3 a la izquierda (o línea horizontal en 2-Look OLL).',
     explanation:
@@ -1075,14 +972,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Seein Headlights (C + Barra Derecha)',
     stage: 'OLL',
     category: 'C Shapes',
-    subcategory: 'C Shapes',
     twoLook: false,
     alg: "R' U' R' F R F' U R",
     altAlgs: [
       "R' F' U' F R U' R' U2 R",
       "y F R U R' U' F' U' R U R' U R U2 R'",
     ],
-    setup: "R' U' F R' F' R U R",
     recognition:
       'Forma de C a la izquierda acompañada de una barra lateral 1×3 amarilla a la derecha.',
     explanation:
@@ -1098,14 +993,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Breakneck (L Pequeña Izquierda)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "y' F R' F' R U2 R U' R' U R U2 R'",
     altAlgs: [
       "F' L' U' L U L' U' L U F",
       "R' U' R' F R F' R' F R F' U R",
     ],
-    setup: "F' U' L' U L U' L' U L F",
     recognition:
       'L pequeña arriba sin esquinas orientadas; faros a la derecha.',
     explanation:
@@ -1121,14 +1014,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Breakneck (L Pequeña + Doble Sexy)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "F R U R' U' R U R' U' F'",
     altAlgs: [
       "y2 f U R U' R' U R U' R' f'",
       "F l F l' U' l F l' U' F'",
     ],
-    setup: "F U R U' R' U R U' R' F'",
     recognition:
       'L pequeña atrás-izquierda con faros a la izquierda (L) y stickers opuestos al frente.',
     explanation:
@@ -1144,14 +1035,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Right Back Squeezy (L + Barra Frontal)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "y2 r U' r2 U r2 U r2 U' r",
     altAlgs: [
       "l U' l2 U l2 U l2 U' l",
       "R B' R2 F R2 B R2 F' R",
     ],
-    setup: "r' U r2' U' r2' U' r2' U r' y2'",
     recognition:
       'L pequeña arriba con barra 1×3 trasera y faros a la izquierda (antes de y2).',
     explanation:
@@ -1167,14 +1056,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Right Front Squeezy (L + Barra Atrás)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "r' U r2 U' r2 U' r2 U r'",
     altAlgs: [
       "y2 R' F R2 B' R2 F' R2 B R'",
       "y' R U2 R' U' R U' R' F R U R' U' F'",
     ],
-    setup: "r U' r2' U r2' U r2' U' r",
     recognition:
       'L pequeña arriba con barra 1×3 atrás (B) y faros a la derecha (R).',
     explanation:
@@ -1190,14 +1077,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Bottlecap (Línea + Faros a un Lado)',
     stage: 'OLL',
     category: 'I Shapes',
-    subcategory: 'I Shapes',
     twoLook: false,
     alg: "y2 F U R U' R' U R U' R' F'",
     altAlgs: [
       "f R U R' U' R U R' U' f'",
       "y' R' U' R' F R F' R U' R' U2 R",
     ],
-    setup: "f U R U' R' U R U' R' f'",
     recognition:
       'Línea horizontal 1×3 arriba con faros a un lado y opuestos en el otro.',
     explanation:
@@ -1213,14 +1098,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Rice Cooker (Línea Vertical + Barra)',
     stage: 'OLL',
     category: 'I Shapes',
-    subcategory: 'I Shapes',
     twoLook: false,
     alg: "y2 R' F' U' F U' R U R' U R",
     altAlgs: [
       "R U R' U R U' B U' B' R'",
       "R U R' U R d' R U' R' F'",
     ],
-    setup: "F R U R' d R' U' R U' R'",
     recognition:
       'Línea vertical 1×3 arriba con una barra lateral 1×3 a un lado y faros al otro.',
     explanation:
@@ -1236,14 +1119,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Frying Pan (L + Barra Atrás)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "r' U' R U' R' U R U' R' U2 r",
     altAlgs: [
       "y2 l' U' L U' L' U L U' L' U2 l",
       "y r' U2 R U R' U' R U R' U r",
     ],
-    setup: "r' U2' R U R' U' R U R' U r",
     recognition:
       'L pequeña atrás-derecha con una barra lateral 1×3 a la izquierda.',
     explanation:
@@ -1259,14 +1140,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Anti-Frying Pan (L + Barra Izquierda)',
     stage: 'OLL',
     category: 'L Shapes',
-    subcategory: 'L Shapes',
     twoLook: false,
     alg: "r U R' U R U' R' U R U2 r'",
     altAlgs: [
       "y' r U2 R' U' R U R' U' R U' r'",
       "y' r U r' R U R' U' R U R' U' r U' r'",
     ],
-    setup: "r U2' R' U' R U R' U' R U' r'",
     recognition:
       'L pequeña adelante-derecha con una barra lateral 1×3 a la izquierda.',
     explanation:
@@ -1282,14 +1161,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Highway (Línea + 2 Barras Laterales)',
     stage: 'OLL',
     category: 'I Shapes',
-    subcategory: 'I Shapes',
     twoLook: false,
     alg: "y R' F U R U' R2 F' R2 U R' U' R",
     altAlgs: [
       "y R' F R U R U' R2 F' R2 U' R' U R U R'",
       "R U2 R2 U' R U' R' U2 F R F'",
     ],
-    setup: "F R' F' U2' R U R' U R2' U2' R'",
     recognition:
       'Línea 1×3 arriba flanqueada por dos barras laterales 1×3 completas.',
     explanation:
@@ -1305,14 +1182,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Streetlights (Línea + 2 Faros Laterales)',
     stage: 'OLL',
     category: 'I Shapes',
-    subcategory: 'I Shapes',
     twoLook: false,
     alg: "r U r' U R U' R' U R U' R' r U' r'",
     altAlgs: [
       "r U r' U R U' R' M' U R U2 r'",
       "F R U R' U' R F' r U R' U' r'",
     ],
-    setup: "r U r' R U R' U' R U R' U' r U' r'",
     recognition:
       'Línea horizontal 1×3 arriba con faros a la izquierda y a la derecha.',
     explanation:
@@ -1328,14 +1203,12 @@ export const OLL_CASES: CfopCase[] = [
     name: 'Mummy / H-Line (2 Aristas Opuestas)',
     stage: 'OLL',
     category: 'Corners Oriented',
-    subcategory: 'Corners Oriented',
     twoLook: false,
     alg: "R U R' U' M' U R U' r'",
     altAlgs: [
       "y R U' R' S' R U R' S",
       "y R U R' S' R U' R' S",
     ],
-    setup: "r U R' U' M U R U' R'",
     recognition:
       'Las 4 esquinas y 2 aristas opuestas están orientadas formando una H amarilla.',
     explanation:

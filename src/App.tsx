@@ -10,8 +10,8 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  CASES_BY_STAGE,
   CFOP_CASES,
-  CFOP_REDUCIDO_CASES,
   FUNDAMENTAL_TRIGGERS,
   NOTATION_MOVES,
   type TriggerDemo,
@@ -37,18 +37,12 @@ import type {
   ViewerSide,
   VisualStage,
 } from './types/cfop';
-import { mirrorAlgLR } from './utils/algHelpers';
+import { mirrorAlgLR, resolveVisualStage } from './utils/algHelpers';
 import { triggerHaptic } from './utils/haptics';
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 const SWIPE_CLOSE_THRESHOLD = 90;
 const VIEWER_SIDE_STORAGE_KEY = 'cfop_viewer_side';
-
-function resolveVisualStage(c: CfopCase): VisualStage {
-  if (c.visualStage) return c.visualStage;
-  if (c.stage === 'Reducido') return 'OLL';
-  return c.stage;
-}
 
 function caseToSelection(c: CfopCase, autoPlayNonce?: number): ActiveSelection {
   const visualStage = resolveVisualStage(c);
@@ -58,7 +52,6 @@ function caseToSelection(c: CfopCase, autoPlayNonce?: number): ActiveSelection {
     title: c.name,
     subtitle: `${c.stage === 'Reducido' ? 'CFOP Reducido' : c.stage} · ${c.category}`,
     alg: c.alg,
-    altAlg: c.altAlg,
     altAlgs: c.altAlgs,
     altAlgLabels: c.altAlgLabels,
     guideNote: c.guideNote,
@@ -124,13 +117,13 @@ interface MainNavConfig {
   count?: number;
 }
 
-const FULL_CFOP_COUNT = CFOP_CASES.length - CFOP_REDUCIDO_CASES.length;
+const FULL_CFOP_COUNT = CFOP_CASES.length - CASES_BY_STAGE.Reducido.length;
 
 const MAIN_NAV_ITEMS: MainNavConfig[] = [
   {
     id: 'Reducido',
     label: 'Reducido',
-    count: CFOP_REDUCIDO_CASES.length,
+    count: CASES_BY_STAGE.Reducido.length,
   },
   {
     id: 'CFOP',
@@ -153,28 +146,28 @@ const CFOP_SUB_STAGE_ITEMS: CfopSubStageConfig[] = [
   {
     id: 'Cross',
     label: 'Cross',
-    count: CFOP_CASES.filter((c) => c.stage === 'Cross').length,
+    count: CASES_BY_STAGE.Cross.length,
     dotClass: 'bg-[#FAFAFA] ring-1 ring-zinc-500/80',
     activeDotClass: 'bg-zinc-900 ring-1 ring-zinc-400',
   },
   {
     id: 'F2L',
     label: 'F2L',
-    count: CFOP_CASES.filter((c) => c.stage === 'F2L').length,
+    count: CASES_BY_STAGE.F2L.length,
     dotClass: 'bg-[#3B82F6]',
     activeDotClass: 'bg-[#3B82F6]',
   },
   {
     id: 'OLL',
     label: 'OLL',
-    count: CFOP_CASES.filter((c) => c.stage === 'OLL').length,
+    count: CASES_BY_STAGE.OLL.length,
     dotClass: 'bg-[#EAB308]',
     activeDotClass: 'bg-[#EAB308]',
   },
   {
     id: 'PLL',
     label: 'PLL',
-    count: CFOP_CASES.filter((c) => c.stage === 'PLL').length,
+    count: CASES_BY_STAGE.PLL.length,
     dotClass: 'bg-[#EF4444]',
     activeDotClass: 'bg-[#EF4444]',
   },
@@ -243,7 +236,7 @@ export const App: React.FC = () => {
   });
 
   const [filteredCatalogCases, setFilteredCatalogCases] = useState<CfopCase[]>(
-    () => CFOP_CASES.filter((c) => c.stage === 'F2L')
+    () => CASES_BY_STAGE.F2L
   );
   const [practiceSession, setPracticeSession] = useState<{
     cases: CfopCase[];
@@ -271,8 +264,7 @@ export const App: React.FC = () => {
   }, []);
 
   const [selection, setSelection] = useState<ActiveSelection>(() => {
-    const initialCase =
-      CFOP_CASES.find((c) => c.stage === 'F2L') ?? CFOP_CASES[0];
+    const initialCase = CASES_BY_STAGE.F2L[0] ?? CFOP_CASES[0];
     if (initialCase.stage !== 'Reducido') {
       lastCfopCaseIdsRef.current[initialCase.stage] = initialCase.id;
     }
@@ -282,6 +274,24 @@ export const App: React.FC = () => {
   const openSheetOnMobile = useCallback(() => {
     if (!isDesktop()) setIsSheetOpen(true);
   }, []);
+
+  const selectCfopCase = useCallback(
+    (
+      cfopCase: CfopCase,
+      options?: { autoPlay?: boolean; openMobileSheet?: boolean }
+    ) => {
+      if (cfopCase.stage !== 'Reducido') {
+        lastCfopCaseIdsRef.current[cfopCase.stage] = cfopCase.id;
+      }
+      setSelection(
+        caseToSelection(cfopCase, options?.autoPlay ? Date.now() : undefined)
+      );
+      if (options?.openMobileSheet) {
+        openSheetOnMobile();
+      }
+    },
+    [openSheetOnMobile]
+  );
 
   const handleMainSectionChange = useCallback(
     (section: MainSection) => {
@@ -296,24 +306,22 @@ export const App: React.FC = () => {
         return;
       }
       if (section === 'Reducido') {
-        const firstReducido = CFOP_CASES.find((c) => c.stage === 'Reducido');
-        if (firstReducido) setSelection(caseToSelection(firstReducido));
+        const firstReducido = CASES_BY_STAGE.Reducido[0];
+        if (firstReducido) selectCfopCase(firstReducido);
         return;
       }
 
       // Al volver a CFOP, restaurar el último caso de la etapa recordada (o el primero)
+      const stageCases = CASES_BY_STAGE[activeCfopStage];
       const rememberedId = lastCfopCaseIdsRef.current[activeCfopStage];
       const targetCase =
-        (rememberedId &&
-          CFOP_CASES.find(
-            (c) => c.stage === activeCfopStage && c.id === rememberedId
-          )) ||
-        CFOP_CASES.find((c) => c.stage === activeCfopStage);
+        (rememberedId && stageCases.find((c) => c.id === rememberedId)) ||
+        stageCases[0];
       if (targetCase) {
-        setSelection(caseToSelection(targetCase));
+        selectCfopCase(targetCase);
       }
     },
-    [activeCfopStage, scrollCatalogTop]
+    [activeCfopStage, scrollCatalogTop, selectCfopCase]
   );
 
   const handleCfopStageChange = useCallback(
@@ -322,13 +330,12 @@ export const App: React.FC = () => {
       setActiveCfopStage(stage);
       setIsSheetOpen(false);
       scrollCatalogTop('smooth');
-      const firstStageCase = CFOP_CASES.find((c) => c.stage === stage);
+      const firstStageCase = CASES_BY_STAGE[stage][0];
       if (firstStageCase) {
-        lastCfopCaseIdsRef.current[stage] = firstStageCase.id;
-        setSelection(caseToSelection(firstStageCase));
+        selectCfopCase(firstStageCase);
       }
     },
-    [scrollCatalogTop]
+    [scrollCatalogTop, selectCfopCase]
   );
 
   const handleSelectMove = useCallback(
@@ -352,13 +359,9 @@ export const App: React.FC = () => {
   const handleSelectCase = useCallback(
     (cfopCase: CfopCase) => {
       triggerHaptic('light');
-      if (cfopCase.stage !== 'Reducido') {
-        lastCfopCaseIdsRef.current[cfopCase.stage] = cfopCase.id;
-      }
-      setSelection(caseToSelection(cfopCase));
-      openSheetOnMobile();
+      selectCfopCase(cfopCase, { openMobileSheet: true });
     },
-    [openSheetOnMobile]
+    [selectCfopCase]
   );
 
   const handleStartPractice = useCallback(
@@ -373,13 +376,9 @@ export const App: React.FC = () => {
   const handleOpenPracticeCaseIn3D = useCallback(
     (cfopCase: CfopCase) => {
       setPracticeSession(null);
-      if (cfopCase.stage !== 'Reducido') {
-        lastCfopCaseIdsRef.current[cfopCase.stage] = cfopCase.id;
-      }
-      setSelection(caseToSelection(cfopCase, Date.now()));
-      openSheetOnMobile();
+      selectCfopCase(cfopCase, { autoPlay: true, openMobileSheet: true });
     },
-    [openSheetOnMobile]
+    [selectCfopCase]
   );
 
   // Bloquea el scroll del fondo mientras el panel inferior está abierto (iOS)
@@ -425,37 +424,6 @@ export const App: React.FC = () => {
   const activeCatalogStage: LearningStage =
     activeSection === 'Reducido' ? 'Reducido' : activeCfopStage;
 
-  const headerMetric = useMemo(() => {
-    if (activeSection === 'Timer') return 'WCA 3×3';
-    if (activeSection === 'Notation') {
-      const ids = [
-        ...NOTATION_MOVES.map((m) => m.id),
-        ...FUNDAMENTAL_TRIGGERS.map((t) => t.id),
-      ];
-      const idx = Math.max(0, ids.indexOf(selection.id)) + 1;
-      return `${idx}/${ids.length}`;
-    }
-    const stageCases = CFOP_CASES.filter((c) => c.stage === activeCatalogStage);
-    const idx =
-      Math.max(0, stageCases.findIndex((c) => c.id === selection.id)) + 1;
-    const label = activeCatalogStage === 'Reducido' ? 'RED' : activeCatalogStage;
-    return `${idx}/${stageCases.length} ${label}`;
-  }, [activeCatalogStage, activeSection, selection.id]);
-
-  const dockPreviewStage: VisualStage =
-    selection.visualStage ??
-    (selection.stage === 'Notation' ||
-    selection.stage === 'Reducido' ||
-    selection.stage === 'Timer'
-      ? 'F2L'
-      : selection.stage);
-  const dockDisplayAlg = isLeftyMode
-    ? mirrorAlgLR(selection.alg)
-    : selection.alg;
-
-  const isSelectionLearningCase =
-    selection.stage !== 'Notation' && selection.stage !== 'Timer';
-
   const notationDeck = useMemo(
     () => [
       ...NOTATION_MOVES.map((m) => ({
@@ -473,6 +441,41 @@ export const App: React.FC = () => {
     ],
     []
   );
+
+  const headerMetric = useMemo(() => {
+    if (activeSection === 'Timer') return 'WCA 3×3';
+    if (activeSection === 'Notation') {
+      const idx =
+        Math.max(
+          0,
+          notationDeck.findIndex((entry) => entry.id === selection.id)
+        ) + 1;
+      return `${idx}/${notationDeck.length}`;
+    }
+    const stageCases = CASES_BY_STAGE[activeCatalogStage];
+    const idx =
+      Math.max(0, stageCases.findIndex((c) => c.id === selection.id)) + 1;
+    const label = activeCatalogStage === 'Reducido' ? 'RED' : activeCatalogStage;
+    return `${idx}/${stageCases.length} ${label}`;
+  }, [activeCatalogStage, activeSection, notationDeck, selection.id]);
+
+  const dockPreviewStage: VisualStage =
+    selection.visualStage ??
+    (selection.stage === 'Notation' ||
+    selection.stage === 'Reducido' ||
+    selection.stage === 'Timer'
+      ? 'F2L'
+      : selection.stage);
+  const dockDisplayAlg = isLeftyMode
+    ? mirrorAlgLR(selection.alg)
+    : selection.alg;
+
+  const isSelectionLearningCase =
+    selection.stage !== 'Notation' && selection.stage !== 'Timer';
+
+  const handleCycleSelectedMastery = useCallback(() => {
+    cycleMastery(selection.id);
+  }, [cycleMastery, selection.id]);
 
   const viewerNavigation = useMemo<CubeViewerNavigation | undefined>(() => {
     if (isTimerTab) return undefined;
@@ -508,7 +511,7 @@ export const App: React.FC = () => {
       filteredCatalogCases.length > 0 &&
       filteredCatalogCases[0]?.stage === activeCatalogStage
         ? filteredCatalogCases
-        : CFOP_CASES.filter((c) => c.stage === activeCatalogStage);
+        : CASES_BY_STAGE[activeCatalogStage];
     const total = deckCases.length;
     if (total <= 1) return undefined;
 
@@ -519,10 +522,7 @@ export const App: React.FC = () => {
 
     const selectDeckCase = (target: CfopCase) => {
       triggerHaptic('selection');
-      if (target.stage !== 'Reducido') {
-        lastCfopCaseIdsRef.current[target.stage] = target.id;
-      }
-      setSelection(caseToSelection(target));
+      selectCfopCase(target);
     };
 
     return {
@@ -539,6 +539,7 @@ export const App: React.FC = () => {
     filteredCatalogCases,
     isTimerTab,
     notationDeck,
+    selectCfopCase,
     selection.id,
   ]);
 
@@ -912,9 +913,7 @@ export const App: React.FC = () => {
                 isSelectionLearningCase ? getMastery(selection.id) : undefined
               }
               onCycleMastery={
-                isSelectionLearningCase
-                  ? () => cycleMastery(selection.id)
-                  : undefined
+                isSelectionLearningCase ? handleCycleSelectedMastery : undefined
               }
             />
           </div>

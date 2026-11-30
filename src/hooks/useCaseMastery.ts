@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { CaseMastery } from '../types/cfop';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -70,7 +70,7 @@ function persistMastery(map: Record<string, CaseMastery>): void {
   }
 }
 
-export function getNextMasteryState(current: CaseMastery): CaseMastery {
+function getNextMasteryState(current: CaseMastery): CaseMastery {
   if (current === 'unlearned') return 'practicing';
   if (current === 'practicing') return 'mastered';
   return 'unlearned';
@@ -79,6 +79,8 @@ export function getNextMasteryState(current: CaseMastery): CaseMastery {
 export function useCaseMastery() {
   const [masteryMap, setMasteryMap] =
     useState<Record<string, CaseMastery>>(loadInitialMastery);
+  const masteryMapRef = useRef(masteryMap);
+  masteryMapRef.current = masteryMap;
 
   const getMastery = useCallback(
     (id: string): CaseMastery => masteryMap[id] ?? 'unlearned',
@@ -102,7 +104,7 @@ export function useCaseMastery() {
 
   const cycleMastery = useCallback(
     (id: string): CaseMastery => {
-      const current = masteryMap[id] ?? 'unlearned';
+      const current = masteryMapRef.current[id] ?? 'unlearned';
       const nextStatus = getNextMasteryState(current);
       if (nextStatus === 'mastered') {
         triggerHaptic('success');
@@ -114,7 +116,7 @@ export function useCaseMastery() {
       setMastery(id, nextStatus);
       return nextStatus;
     },
-    [masteryMap, setMastery]
+    [setMastery]
   );
 
   return {

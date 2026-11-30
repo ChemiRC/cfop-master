@@ -18,7 +18,11 @@ import type {
   TopFaceColor,
   VisualStage,
 } from '../types/cfop';
-import { getCleanSetupAlg, mirrorAlgLR } from '../utils/algHelpers';
+import {
+  getCleanSetupAlg,
+  mirrorAlgLR,
+  resolveVisualStage,
+} from '../utils/algHelpers';
 import { triggerHaptic } from '../utils/haptics';
 import { AlgNotationBadges } from './AlgNotationBadges';
 import { Cube2DPreview } from './Cube2DPreview';
@@ -81,12 +85,6 @@ function randomAufStep(): AufStep {
   return Math.floor(Math.random() * 4) as AufStep;
 }
 
-function resolvePreviewStage(item: CfopCase): VisualStage {
-  if (item.visualStage) return item.visualStage;
-  if (item.stage === 'Reducido') return 'OLL';
-  return item.stage;
-}
-
 export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   cases,
   stageLabel,
@@ -100,7 +98,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   const supportsLastLayerAuf = useMemo(
     () =>
       cases.some((c) => {
-        const st = resolvePreviewStage(c);
+        const st = resolveVisualStage(c);
         return st === 'OLL' || st === 'PLL';
       }),
     [cases]
@@ -115,7 +113,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   const [showHint, setShowHint] = useState<boolean>(false);
   const [randomAufEnabled, setRandomAufEnabled] = useState<boolean>(() =>
     cases.some((c) => {
-      const st = resolvePreviewStage(c);
+      const st = resolveVisualStage(c);
       return st === 'OLL' || st === 'PLL';
     })
   );
@@ -148,7 +146,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   const setupAlg = useMemo(() => getCleanSetupAlg(displayAlg), [displayAlg]);
 
   const currentPreviewStage: VisualStage = currentCase
-    ? resolvePreviewStage(currentCase)
+    ? resolveVisualStage(currentCase)
     : 'OLL';
   const applyAufToCard =
     randomAufEnabled &&

@@ -3,7 +3,7 @@ import type { CfopCase } from '../types/cfop';
 export const CFOP_REDUCIDO_VIDEO_URL =
   'https://www.youtube.com/watch?v=-5i7z_PJWy4';
 
-export function buildYoutubeTimestampUrl(mmss: string): string {
+function buildYoutubeTimestampUrl(mmss: string): string {
   const [mStr, sStr] = mmss.split(':');
   const seconds = (Number(mStr) || 0) * 60 + (Number(sStr) || 0);
   return `${CFOP_REDUCIDO_VIDEO_URL}&t=${seconds}s`;
@@ -13,7 +13,7 @@ export function buildYoutubeTimestampUrl(mmss: string): string {
  * Normaliza notación de guías informales (´, X/Y mayúsculas, espacios múltiples)
  * a notación WCA limpia 100% compatible con <twisty-player>.
  */
-export function normalizeWcaAlg(raw: string): string {
+function normalizeWcaAlg(raw: string): string {
   return raw
     .replace(/[´’`]/g, "'")
     .replace(/\bX('?|2?)\b/g, 'x$1')
@@ -50,24 +50,6 @@ export const CFOP_REDUCIDO_SUBCATEGORIES: string[] = [
   'PLL Reducido - Extra',
 ];
 
-export const CFOP_REDUCIDO_CORE_IDS = new Set<string>([
-  'red-oll-01',
-  'red-oll-02',
-  'red-oll-03',
-  'red-oll-04',
-  'red-oll-05',
-  'red-oll-06',
-  'red-oll-07',
-  'red-cruz-01',
-  'red-cruz-02',
-  'red-pll-e1',
-  'red-pll-e2',
-  'red-pll-a1',
-  'red-pll-a2',
-  'red-pll-a3',
-  'red-pll-a4',
-]);
-
 export const CFOP_REDUCIDO_CASES: CfopCase[] = [
   // ============================================================================
   // A. OLL REDUCIDO — 7 CASOS (01:36)
@@ -79,7 +61,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("R U R' U R U2 R'"),
@@ -104,7 +85,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("R U2 R' U' R U' R'"),
@@ -129,7 +109,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("F R U R' U' R U R' U' R U R' U' F'"),
@@ -154,7 +133,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("R U2 R2 U' R2 U' R2 U2 R"),
@@ -179,7 +157,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("R2 D R' U2 R D' R' U2 R'"),
@@ -204,7 +181,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("r U R' U' r' F R F'"),
@@ -229,7 +205,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'OLL Reducido',
-    subcategory: 'OLL Reducido',
     sectionBadge: 'OLL',
     twoLook: true,
     alg: normalizeWcaAlg("F R' F' r U R U' r'"),
@@ -258,7 +233,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'Consejos de Cruz (OLL)',
-    subcategory: 'Consejos de Cruz (OLL)',
     sectionBadge: 'Consejos Cruz',
     twoLook: true,
     alg: normalizeWcaAlg("f R U R' U' f'"),
@@ -283,7 +257,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'OLL',
     category: 'Consejos de Cruz (OLL)',
-    subcategory: 'Consejos de Cruz (OLL)',
     sectionBadge: 'Consejos Cruz',
     twoLook: true,
     alg: normalizeWcaAlg("F R U R' U' F' f R U R' U' f'"),
@@ -312,7 +285,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Esquinas',
-    subcategory: 'PLL Reducido - Esquinas',
     sectionBadge: 'PLL Esquinas',
     twoLook: true,
     alg: normalizeWcaAlg("x R' U R' D2 R U' R' D2 R2 x'"),
@@ -337,7 +309,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Esquinas',
-    subcategory: 'PLL Reducido - Esquinas',
     sectionBadge: 'PLL Esquinas',
     twoLook: true,
     alg: normalizeWcaAlg("x' R U' R' D R U R' D' R U R' D R U' R' D' x"),
@@ -366,7 +337,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Aristas',
-    subcategory: 'PLL Reducido - Aristas',
     sectionBadge: 'PLL Aristas',
     twoLook: true,
     alg: normalizeWcaAlg("R2 U' R' U' R U R U R U' R"),
@@ -391,7 +361,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Aristas',
-    subcategory: 'PLL Reducido - Aristas',
     sectionBadge: 'PLL Aristas',
     twoLook: true,
     alg: normalizeWcaAlg("R' U R' U' R' U' R' U R U R2"),
@@ -416,7 +385,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Aristas',
-    subcategory: 'PLL Reducido - Aristas',
     sectionBadge: 'PLL Aristas',
     twoLook: true,
     alg: normalizeWcaAlg('M2 U M2 U2 M2 U M2'),
@@ -441,7 +409,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Aristas',
-    subcategory: 'PLL Reducido - Aristas',
     sectionBadge: 'PLL Aristas',
     twoLook: true,
     alg: normalizeWcaAlg("M2 U M2 U M' U2 M2 U2 M'"),
@@ -470,7 +437,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Extra',
-    subcategory: 'PLL Reducido - Extra',
     sectionBadge: 'PLL Extra',
     twoLook: false,
     alg: normalizeWcaAlg("R U R' U' R' F R2 U' R' U' R U R' F'"),
@@ -495,7 +461,6 @@ export const CFOP_REDUCIDO_CASES: CfopCase[] = [
     stage: 'Reducido',
     visualStage: 'PLL',
     category: 'PLL Reducido - Extra',
-    subcategory: 'PLL Reducido - Extra',
     sectionBadge: 'PLL Extra',
     twoLook: false,
     alg: normalizeWcaAlg("F R U' R' U' R U R' F' R U R' U' R' F R F'"),

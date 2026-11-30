@@ -10,20 +10,6 @@ export const F2L_SUBCATEGORIES: string[] = [
   'Ambas en el slot',
 ];
 
-export const ESSENTIAL_F2L_IDS = new Set<string>([
-  'f2l-01',
-  'f2l-02',
-  'f2l-03',
-  'f2l-04',
-  'f2l-05',
-  'f2l-06',
-  'f2l-11',
-  'f2l-17',
-  'f2l-25',
-  'f2l-32',
-  'f2l-38',
-]);
-
 export const F2L_CASES: CfopCase[] = [
   {
     id: 'f2l-01',
@@ -31,11 +17,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Inserción Básica Derecha (Inverse Sexy)',
     stage: 'F2L',
     category: 'Casos básicos',
-    subcategory: 'Casos básicos',
     twoLook: true,
     alg: "U R U' R'",
     altAlgs: ["R' F R F'", "y' r' U' R U M'"],
-    setup: "F R' F' R",
     recognition:
       'Esquina en UFR (blanco al frente) y arista en UF con colores superiores opuestos, listas para unirse.',
     explanation:
@@ -51,11 +35,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Inserción Básica Frontal (Hedgeslammer)',
     stage: 'F2L',
     category: 'Casos básicos',
-    subcategory: 'Casos básicos',
     twoLook: true,
     alg: "F R' F' R",
     altAlgs: ["y' U' R' U R", "U' F' U F"],
-    setup: "R' F R F'",
     recognition:
       'Esquina en UFR (blanco a la derecha) y arista en UR listas para insertarse por el frente.',
     explanation:
@@ -71,11 +53,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Par Unido — Inserción Frontal (3 Movs)',
     stage: 'F2L',
     category: 'Casos básicos',
-    subcategory: 'Casos básicos',
     twoLook: true,
     alg: "F' U' F",
     altAlgs: ["y' R' U' R", "y L' U' L"],
-    setup: "F' U F",
     recognition:
       'Esquina en UFR y arista en UB ya emparejadas para bajar directamente por la cara frontal.',
     explanation:
@@ -91,11 +71,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Par Unido — Inserción Derecha (3 Movs)',
     stage: 'F2L',
     category: 'Casos básicos',
-    subcategory: 'Casos básicos',
     twoLook: true,
     alg: "R U R'",
     altAlgs: ["y' f R f'", "y F U F'"],
-    setup: "R U' R'",
     recognition:
       'Esquina en UFR (blanco a la derecha) y arista en UL listas para unirse en 1 giro R.',
     explanation:
@@ -111,11 +89,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Iguales (Esconder Derecha)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: true,
     alg: "U' R U R' U2 R U' R'",
     altAlgs: ["F2 L' U' L U F2", "U' R U R' U' R U2 R'"],
-    setup: "R U R' U2' R U' R' U",
     recognition:
       'Esquina en UFR (blanco a la derecha) y arista en UB con el mismo color en la cara superior.',
     explanation:
@@ -131,11 +107,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Iguales (Wide sin Rotar)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: true,
     alg: "U' r U' R' U R U r'",
     altAlgs: ["y' U R' U' R U2 R' U R", "d R' U' R U2 R' U R"],
-    setup: "F' U' F U2' F' U F U'",
     recognition:
       'Esquina en UFR (blanco al frente) y arista en UL con el mismo color en la cara superior.',
     explanation:
@@ -151,11 +125,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Iguales Lejanos (Derecha)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "U' R U2 R' U2 R U' R'",
     altAlgs: ["M' U' M U2 r U' r'"],
-    setup: "R U R' U2' R U2' R' U",
     recognition:
       'Esquina en UFR (blanco a la derecha) y arista en UL con el mismo color arriba.',
     explanation:
@@ -171,11 +143,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Iguales Lejanos (r\' U2 R2)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "r' U2 R2 U R2 U r",
     altAlgs: ["d R' U2 R U R' U2 R", "y' U R' U2 R U2 R' U R"],
-    setup: "r' U' R2 U' R2' U2' r",
     recognition:
       'Esquina en UFR (blanco al frente) y arista en UB con el mismo color arriba.',
     explanation:
@@ -191,11 +161,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Opuestos (Arista en UB)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "U' R U' R' U F' U' F",
     altAlgs: ["F R U R' U' F' R U' R'", "U' R U' R' d R' U' R"],
-    setup: "F' U F U' R U R' U",
     recognition:
       'Esquina en UFR (blanco a la derecha) y arista en UB con colores superiores opuestos.',
     explanation:
@@ -211,11 +179,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Colores Opuestos (Arista en UL)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "U' R U R' U R U R'",
     altAlgs: ["U2 R U' R' U' R U R'", "d R' U R d' R U R'"],
-    setup: "R U' R' U' R U' R' U",
     recognition:
       'Esquina en UFR (blanco al frente) y arista en UL con colores superiores opuestos.',
     explanation:
@@ -231,11 +197,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Colores Iguales (Par en UF)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: true,
     alg: "U' R U2 R' U F' U' F",
     altAlgs: ["y' R U2 R2 U' R2 U' R'", "U' R U2 R' d R' U' R"],
-    setup: "F' U F U' R U2' R' U",
     recognition:
       'Esquina en UFR (blanco al frente) pegada a la arista en UF con el mismo color arriba.',
     explanation:
@@ -251,11 +215,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Colores Iguales (Par en UR)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "R U' R' U R U' R' U2 R U' R'",
     altAlgs: ["R' U2 R2 U R2 U R", "U F' U2 F U' R U R'"],
-    setup: "R U R' U2' R U R' U' R U R'",
     recognition:
       'Esquina en UFR (blanco a la derecha) pegada a la arista en UR con el mismo color arriba.',
     explanation:
@@ -271,11 +233,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Colores Opuestos en UF (y\' U R\' U R)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "y' U R' U R U' R' U' R",
     altAlgs: ["M' U' R U R' U2 R U' r'", "d R' U R U' R' U' R"],
-    setup: "r U2' R' U R U' R' U M",
     recognition:
       'Esquina en UFR (blanco al frente) pegada a la arista en UF con colores opuestos arriba.',
     explanation:
@@ -291,11 +251,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Colores Opuestos en UR (2-Gen)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "U' R U' R' U R U R'",
     altAlgs: ["R U2 R' U2 R U R' U2 R U' R'", "U' R2 D R' U R D' R2"],
-    setup: "R U' R' U' R U R' U",
     recognition:
       'Esquina en UFR (blanco a la derecha) pegada a la arista en UR con colores opuestos arriba.',
     explanation:
@@ -311,11 +269,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Par Mal Unido Derecha (M U r U\' r\')',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "M U r U' r' U' M'",
     altAlgs: ["R U R' U2 R U' R' U R U' R'", "R' D' R U' R' D R U R U' R'"],
-    setup: "R U R' U' R U R' U2' R U' R'",
     recognition:
       'Esquina en UFR (blanco al frente) pegada a la arista en UR con colores laterales cruzados.',
     explanation:
@@ -331,11 +287,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Par Mal Unido Frente (R U\' R\' U2 F\' U\' F)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "R U' R' U2 F' U' F",
     altAlgs: ["R U' R' U2 y' R' U' R", "U M' U R U' r' U' R U R'"],
-    setup: "F' U F U2' R U R'",
     recognition:
       'Esquina en UFR (blanco a la derecha) pegada a la arista en UF con colores laterales cruzados.',
     explanation:
@@ -351,11 +305,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Blanco Arriba + Arista en UR (2-Gen)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: true,
     alg: "R U2 R' U' R U R'",
     altAlgs: ["y2 L U2 L' U' L U L'", "R U R' U' R U2 R' U2 R U R'"],
-    setup: "R U' R' U R U2' R'",
     recognition:
       'Esquina en UFR con blanco ARRIBA pegada a la arista en UR con colores frontales/laterales coincidentes.',
     explanation:
@@ -371,11 +323,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Blanco Arriba + Arista en UF (y\' R\' U2 R)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "y' R' U2 R U R' U' R",
     altAlgs: ["y L' U2 L U L' U' L", "F' U2 F U F' U' F"],
-    setup: "R U R' U' R U R' F R' F' R",
     recognition:
       'Esquina en UFR con blanco ARRIBA pegada a la arista en UF.',
     explanation:
@@ -391,11 +341,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Blanco Arriba + Arista en UB',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "U R U2 R' U R U' R'",
     altAlgs: ["U R U2 R2 F R F'", "d f R2 f' U f R' f'"],
-    setup: "R U R' U' R U2' R' U'",
     recognition:
       'Esquina en UFR con blanco ARRIBA y arista separada en UB (mismo color alineado con el centro R al girar U).',
     explanation:
@@ -411,11 +359,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Blanco Arriba + Arista en UL',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "y' U' R' U2 R U' R' U R",
     altAlgs: ["U' R U' R2 F R F' R U' R'", "y U' L' U2 L U' L' U L"],
-    setup: "R U R' F R' F' R2' U R' U",
     recognition:
       'Esquina en UFR con blanco ARRIBA y arista separada en UL.',
     explanation:
@@ -431,11 +377,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Blanco Arriba + Arista en UL (2-Gen)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "U2 R U R' U R U' R'",
     altAlgs: ["R U' R' U2 R U R'", "R B U2 B' R'"],
-    setup: "R U' R' U2' R U R'",
     recognition:
       'Esquina en UFR con blanco ARRIBA y arista en UL con el color derecho en la cara superior.',
     explanation:
@@ -451,11 +395,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Separadas — Blanco Arriba + Arista en UB (Wide r)',
     stage: 'F2L',
     category: 'Separadas en capa U',
-    subcategory: 'Separadas en capa U',
     twoLook: false,
     alg: "r U' r' U2 r U r'",
     altAlgs: ["F' L' U2 L F", "y' U2 R' U' R U' R' U R"],
-    setup: "F' L' U2' L F",
     recognition:
       'Esquina en UFR con blanco ARRIBA y arista en UB con el color frontal en la cara superior.',
     explanation:
@@ -471,11 +413,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Blanco Arriba Invertido en UF (2-Gen)',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "U R U' R' U' R U' R' U R U' R'",
     altAlgs: ["R U R' U2 R U R' U' R U R'", "U2 R2 U2 R' U' R U' R2"],
-    setup: "R U' R' U R U' R' U2' R U' R'",
     recognition:
       'Esquina en UFR (blanco arriba) pegada a la arista en UF con colores laterales invertidos.',
     explanation:
@@ -491,11 +431,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Juntas — Blanco Arriba Invertido en UR (F Inverse Sexy F\')',
     stage: 'F2L',
     category: 'Juntas en capa U',
-    subcategory: 'Juntas en capa U',
     twoLook: false,
     alg: "F U R U' R' F' R U' R'",
     altAlgs: ["U' R U R2 F R F' R U' R'", "y' R' U' R U2 R' U' R U R' U' R"],
-    setup: "R U R' F R U R' U' F'",
     recognition:
       'Esquina en UFR (blanco arriba) pegada a la arista en UR con colores laterales invertidos.',
     explanation:
@@ -511,11 +449,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina Resuelta + Arista en UR (Sledge + Insert)',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: true,
     alg: "U' R' F R F' R U R'",
     altAlgs: ["R' F' R U R U' R' F", "U' F' U F U R U' R'"],
-    setup: "F' R U R' U' R' F R",
     recognition:
       'Esquina ya resuelta en el slot DFR; arista en UF con el color derecho en la cara frontal.',
     explanation:
@@ -531,11 +467,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina Resuelta + Arista en UF (Inverse Sexy + Hedge)',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: false,
     alg: "U R U' R' F R' F' R",
     altAlgs: ["R S' R' U R S R'", "U R U R' U' y L' U' L"],
-    setup: "F' U' F U R U R' U'",
     recognition:
       'Esquina ya resuelta en el slot DFR; arista en UF coincidiendo con el centro frontal.',
     explanation:
@@ -551,11 +485,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina en Slot (Blanco al Frente) + Arista Lista',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: false,
     alg: "R U' R' U R U' R'",
     altAlgs: ["F' U' F U2 R U' R'", "y' f R' f' U f R' f'"],
-    setup: "R U R' U' R U R'",
     recognition:
       'Esquina en DFR con blanco al frente; arista en UF alineada con su centro frontal.',
     explanation:
@@ -571,11 +503,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina en Slot (Blanco a la Der) + Arista Invertida',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: false,
     alg: "R U R' U' F R' F' R",
     altAlgs: ["y L' U L U' L' U L", "F' U F U' F' U F"],
-    setup: "R' F R F' U R U' R'",
     recognition:
       'Esquina en DFR con blanco a la derecha; arista en UR alineada con el centro R.',
     explanation:
@@ -591,11 +521,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina en Slot (Blanco al Frente) + Arista en UR',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: false,
     alg: "R' F R F' U R U' R'",
     altAlgs: ["y L' U' L U L' U' L", "y' R' U' R U R' U' R"],
-    setup: "F R' F' R F R' F' R",
     recognition:
       'Esquina en DFR con blanco al frente; arista en UR coincidiendo con el centro derecho.',
     explanation:
@@ -611,11 +539,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Esquina en Slot (Blanco a la Der) + Arista en UF',
     stage: 'F2L',
     category: 'Esquina en el slot',
-    subcategory: 'Esquina en el slot',
     twoLook: false,
     alg: "R U R' U' R U R'",
     altAlgs: ["U' R U2 R' U2 R U R'", "U' F R' F' R2 U R'"],
-    setup: "R U' R' U R U' R'",
     recognition:
       'Esquina en DFR con blanco a la derecha; arista en UF coincidiendo con el centro frontal.',
     explanation:
@@ -631,11 +557,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Invertida en Slot + Esquina Blanco Arriba',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: false,
     alg: "U' R' F R F' R U' R'",
     altAlgs: ["R U' R' U y' R' U R", "F' U F R U2 R'"],
-    setup: "R U R' F R' F' R U",
     recognition:
       'Arista invertida en el slot FR y esquina encima en UFR con el sticker blanco arriba.',
     explanation:
@@ -651,11 +575,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Resuelta en Slot + Esquina Blanco Arriba',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: true,
     alg: "U R U' R' U R U' R' U R U' R'",
     altAlgs: ["R U R' U' R U R' U' R U R'", "R2 U R2 U R2 U2 R2"],
-    setup: "R U' R' U R U' R' U R U' R'",
     recognition:
       'Arista bien orientada en FR y esquina en UFR con el sticker blanco mirando ARRIBA.',
     explanation:
@@ -671,11 +593,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Resuelta en Slot + Esquina Blanco al Frente',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: false,
     alg: "U' R U' R' U2 R U' R'",
     altAlgs: ["y R' D R U' R' D' R", "R U R' U' R U' R' U R U' R'"],
-    setup: "R U R' U2' R U R' U",
     recognition:
       'Arista bien orientada en FR y esquina en UFR con el blanco mirando al FRENTE.',
     explanation:
@@ -691,11 +611,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Resuelta en Slot + Esquina Blanco a la Derecha',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: false,
     alg: "U R U R' U2 R U R'",
     altAlgs: ["U' R U2 R' U R U R'", "U R' D' R U' R' D R"],
-    setup: "R U' R' U2' R U' R' U'",
     recognition:
       'Arista bien orientada en FR y esquina en UFR con el blanco mirando a la DERECHA.',
     explanation:
@@ -711,11 +629,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Invertida en Slot + Esquina Blanco a la Derecha',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: false,
     alg: "U' R U R' U F' U' F",
     altAlgs: ["U' R U R' d R' U' R", "U2 R U R' F R' F' R"],
-    setup: "F' U F U' R U' R' U",
     recognition:
       'Arista invertida en FR y esquina en UFR con blanco mirando a la DERECHA.',
     explanation:
@@ -731,11 +647,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Arista Invertida en Slot + Esquina Blanco al Frente',
     stage: 'F2L',
     category: 'Arista en el slot',
-    subcategory: 'Arista en el slot',
     twoLook: false,
     alg: "U F' U' F U' R U R'",
     altAlgs: ["U2 R' F R F' U2 R U R'", "R U R' U R U R' U' F' U' F"],
-    setup: "R U' R' U2' F R' F' R U2'",
     recognition:
       'Arista invertida en FR y esquina en UFR con blanco mirando al FRENTE.',
     explanation:
@@ -751,14 +665,12 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Ambas en Slot — Esquina Resuelta, Arista Invertida',
     stage: 'F2L',
     category: 'Ambas en el slot',
-    subcategory: 'Ambas en el slot',
     twoLook: false,
     alg: "R2 U2 F R2 F' U2 R' U R'",
     altAlgs: [
       "R' F R F' R U' R' U R U' R' U2 R U' R'",
       "R U2 R' U R U2 R' U F' U' F",
     ],
-    setup: "R U' R U2' F R2' F' U2' R2'",
     recognition:
       'La esquina ya está bien orientada en DFR, pero la arista en FR encima de ella está volteada.',
     explanation:
@@ -774,11 +686,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Ambas en Slot — Arista Bien, Esquina Blanco a la Der',
     stage: 'F2L',
     category: 'Ambas en el slot',
-    subcategory: 'Ambas en el slot',
     twoLook: true,
     alg: "R U' R' U' R U R' U2 R U' R'",
     altAlgs: ["R U R' U' R U2 R' U' R U R'", "R2 U2 R' U' R U' R' U2 R'"],
-    setup: "R U' R' U R U2' R' U R U' R'",
     recognition:
       'Arista bien orientada en FR y esquina debajo torcida con el blanco mirando a la DERECHA.',
     explanation:
@@ -794,11 +704,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Ambas en Slot — Arista Bien, Esquina Blanco al Frente',
     stage: 'F2L',
     category: 'Ambas en el slot',
-    subcategory: 'Ambas en el slot',
     twoLook: false,
     alg: "R U' R' U R U2 R' U R U' R'",
     altAlgs: ["R U2 R U R' U R U2 R2", "R U R' U2 R U' R' U R U R'"],
-    setup: "R U' R' U' R U R' U2' R U' R'",
     recognition:
       'Arista bien orientada en FR y esquina debajo torcida con el blanco mirando al FRENTE.',
     explanation:
@@ -814,11 +722,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Ambas en Slot — Arista Invertida, Esquina Blanco a la Der',
     stage: 'F2L',
     category: 'Ambas en el slot',
-    subcategory: 'Ambas en el slot',
     twoLook: false,
     alg: "r U' r' U2 r U r' R U R'",
     altAlgs: ["F' L' U2 L F R U R'", "R U' R' F R U R' U' F' R U' R'"],
-    setup: "R U R' F U R U' R' F' R U R'",
     recognition:
       'Arista invertida en FR y esquina debajo torcida con el blanco mirando a la DERECHA.',
     explanation:
@@ -834,11 +740,9 @@ export const F2L_CASES: CfopCase[] = [
     name: 'Ambas en Slot — Arista Invertida, Esquina Blanco al Frente',
     stage: 'F2L',
     category: 'Ambas en el slot',
-    subcategory: 'Ambas en el slot',
     twoLook: false,
     alg: "R U' R' r U' r' U2 r U r'",
     altAlgs: ["R U' R' F' L' U2 L F", "R U R' U' y M U' R' F R U M'"],
-    setup: "R F U R U' R' F' U' R'",
     recognition:
       'Arista invertida en FR y esquina debajo torcida con el blanco mirando al FRENTE.',
     explanation:

@@ -2,30 +2,14 @@ import type { CfopCase, LearningStage, NotationCategory, NotationMove } from '..
 import {
   CFOP_REDUCIDO_CASES,
   CFOP_REDUCIDO_CHAPTERS,
-  CFOP_REDUCIDO_CORE_IDS,
   CFOP_REDUCIDO_SUBCATEGORIES,
   CFOP_REDUCIDO_VIDEO_URL,
 } from './cfopReducidoData';
-import { ESSENTIAL_F2L_IDS, F2L_CASES, F2L_SUBCATEGORIES } from './f2lData';
-import { OLL_CASES, OLL_SUBCATEGORIES, TWO_LOOK_OLL_IDS } from './ollData';
-import { PLL_CASES, PLL_SUBCATEGORIES, TWO_LOOK_PLL_IDS } from './pllData';
+import { F2L_CASES, F2L_SUBCATEGORIES } from './f2lData';
+import { OLL_CASES, OLL_SUBCATEGORIES } from './ollData';
+import { PLL_CASES, PLL_SUBCATEGORIES } from './pllData';
 
-export {
-  CFOP_REDUCIDO_CASES,
-  CFOP_REDUCIDO_CHAPTERS,
-  CFOP_REDUCIDO_CORE_IDS,
-  CFOP_REDUCIDO_SUBCATEGORIES,
-  CFOP_REDUCIDO_VIDEO_URL,
-  ESSENTIAL_F2L_IDS,
-  F2L_CASES,
-  F2L_SUBCATEGORIES,
-  OLL_CASES,
-  OLL_SUBCATEGORIES,
-  PLL_CASES,
-  PLL_SUBCATEGORIES,
-  TWO_LOOK_OLL_IDS,
-  TWO_LOOK_PLL_IDS,
-};
+export { CFOP_REDUCIDO_CHAPTERS, CFOP_REDUCIDO_VIDEO_URL };
 
 export interface NotationRuleCard {
   symbol: string;
@@ -583,7 +567,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Inserción Directa en 1 Giro',
     stage: 'Cross',
     category: 'Inserciones Directas',
-    subcategory: 'Inserciones Directas',
     twoLook: true,
     alg: 'U F2',
     altAlgs: [],
@@ -601,7 +584,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Rescate desde Capa Media',
     stage: 'Cross',
     category: 'Inserciones Directas',
-    subcategory: 'Inserciones Directas',
     twoLook: true,
     alg: "R' D'",
     altAlgs: [],
@@ -620,7 +602,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Arista Invertida en Frente (Flipped Edge)',
     stage: 'Cross',
     category: 'Aristas Invertidas',
-    subcategory: 'Aristas Invertidas',
     twoLook: true,
     alg: "U' R' F R",
     altAlgs: ["F' R' D' R"],
@@ -638,7 +619,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Arista Invertida en el Slot Inferior',
     stage: 'Cross',
     category: 'Aristas Invertidas',
-    subcategory: 'Aristas Invertidas',
     twoLook: false,
     alg: "F' D' R' D",
     altAlgs: ["F R' D' R"],
@@ -657,7 +637,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Doble Inserción Simultánea (2×1 en Cinturón)',
     stage: 'Cross',
     category: 'Cruz Relativa (Avanzado)',
-    subcategory: 'Cruz Relativa (Avanzado)',
     twoLook: false,
     alg: "R' F R",
     altAlgs: [],
@@ -676,7 +655,6 @@ export const CROSS_CASES: CfopCase[] = [
     name: 'Cruz Relativa Opuesta con Ajuste D2',
     stage: 'Cross',
     category: 'Cruz Relativa (Avanzado)',
-    subcategory: 'Cruz Relativa (Avanzado)',
     twoLook: false,
     alg: 'R2 L2 D2',
     altAlgs: [],
@@ -702,6 +680,14 @@ export const CFOP_SUBCATEGORIES: Record<LearningStage, string[]> = {
   F2L: F2L_SUBCATEGORIES,
   OLL: OLL_SUBCATEGORIES,
   PLL: PLL_SUBCATEGORIES,
+};
+
+export const CASES_BY_STAGE: Record<LearningStage, CfopCase[]> = {
+  Reducido: CFOP_REDUCIDO_CASES,
+  Cross: CROSS_CASES,
+  F2L: F2L_CASES,
+  OLL: OLL_CASES,
+  PLL: PLL_CASES,
 };
 
 export const CFOP_CASES: CfopCase[] = [

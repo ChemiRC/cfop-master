@@ -1,5 +1,5 @@
 import type { TopFaceColor, VisualStage } from '../types/cfop';
-import { splitAlgMoves } from './algHelpers';
+import { invertAlg, splitAlgMoves } from './algHelpers';
 
 export type FaceCode = 'U' | 'D' | 'F' | 'B' | 'R' | 'L';
 
@@ -274,12 +274,18 @@ function applySingleQuantumMove(
   }
 }
 
-function invertToken(token: string): string {
-  const m = token.match(/^([RLUDFBrludfbMESxyz])(2|')?$/);
-  if (!m) return token;
-  const [, base, mod = ''] = m;
-  if (mod === '2') return `${base}2`;
-  return mod === "'" ? base : `${base}'`;
+function applyMoveTokens(cubies: CubieState[], tokens: string[]): void {
+  for (const tok of tokens) {
+    const m = tok.match(/^([RLUDFBrludfbMESxyz])(2|')?$/);
+    if (!m) continue;
+    const [, base, mod = ''] = m;
+    if (mod === '2') {
+      applySingleQuantumMove(cubies, base, false);
+      applySingleQuantumMove(cubies, base, false);
+    } else {
+      applySingleQuantumMove(cubies, base, mod === "'");
+    }
+  }
 }
 
 /**
@@ -527,30 +533,24 @@ export interface SimulatedCaseView {
   pllArrows: PllArrow[];
 }
 
+const MAX_SIMULATION_CACHE_SIZE = 1200;
+const preStateCache = new Map<string, SimulatedCaseView>();
+
 /**
  * Simula en 0ms el estado inicial previo a resolver `alg` (equivalente a experimentalSetupAnchor="end")
- * en TypeScript puro, sin WebGL ni custom elements.
+ * en TypeScript puro, sin WebGL ni custom elements. Usa caché acotada en memoria por (stage, topFace, alg).
  */
 export function simulateCasePreState(
   alg: string,
   stage: VisualStage,
   topFace: TopFaceColor = 'yellow'
 ): SimulatedCaseView {
-  const cubies = createSolvedCube();
-  const tokens = splitAlgMoves(alg);
-  const inverseTokens = [...tokens].reverse().map(invertToken);
+  const cacheKey = `${stage}|${topFace}|${alg}`;
+  const cached = preStateCache.get(cacheKey);
+  if (cached) return cached;
 
-  for (const tok of inverseTokens) {
-    const m = tok.match(/^([RLUDFBrludfbMESxyz])(2|')?$/);
-    if (!m) continue;
-    const [, base, mod = ''] = m;
-    if (mod === '2') {
-      applySingleQuantumMove(cubies, base, false);
-      applySingleQuantumMove(cubies, base, false);
-    } else {
-      applySingleQuantumMove(cubies, base, mod === "'");
-    }
-  }
+  const cubies = createSolvedCube();
+  applyMoveTokens(cubies, splitAlgMoves(invertAlg(alg)));
 
   alignUOnTop(cubies);
   const frame = getHorizontalFrame(cubies);
@@ -607,7 +607,7 @@ export function simulateCasePreState(
 
   const pllArrows = stage === 'PLL' ? computePllArrows(cubies, frame) : [];
 
-  return {
+  const result: SimulatedCaseView = {
     topGrid,
     backTopRow,
     frontTopRow,
@@ -617,6 +617,16 @@ export function simulateCasePreState(
     rightGrid,
     pllArrows,
   };
+
+  if (preStateCache.size >= MAX_SIMULATION_CACHE_SIZE) {
+    const oldestKey = preStateCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      preStateCache.delete(oldestKey);
+    }
+  }
+  preStateCache.set(cacheKey, result);
+
+  return result;
 }
 
 export type ScrambleNetFaces = Record<FaceCode, string[][]>;
@@ -628,19 +638,7 @@ export type ScrambleNetFaces = Record<FaceCode, string[][]>;
  */
 export function simulateScrambleNet(scramble: string): ScrambleNetFaces {
   const cubies = createSolvedCube();
-  const tokens = splitAlgMoves(scramble);
-
-  for (const tok of tokens) {
-    const m = tok.match(/^([RLUDFBrludfbMESxyz])(2|')?$/);
-    if (!m) continue;
-    const [, base, mod = ''] = m;
-    if (mod === '2') {
-      applySingleQuantumMove(cubies, base, false);
-      applySingleQuantumMove(cubies, base, false);
-    } else {
-      applySingleQuantumMove(cubies, base, mod === "'");
-    }
-  }
+  applyMoveTokens(cubies, splitAlgMoves(scramble));
 
   const palette = FACE_COLORS_BY_TOP.white;
 

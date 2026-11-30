@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import 'cubing/twisty';
 import {
   Check,
   CheckCircle2,
@@ -173,7 +174,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   }, [onToggleTopFace]);
 
   const [playerReady, setPlayerReady] = useState<boolean>(false);
-  const [cdnTimedOut, setCdnTimedOut] = useState<boolean>(false);
+  const [initTimedOut, setInitTimedOut] = useState<boolean>(false);
 
   const [tempoScale, setTempoScale] = useState<number>(() => {
     try {
@@ -261,16 +262,9 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   }, [selection.id, clearLoopTimer]);
 
   const availableAlgs = useMemo(() => {
-    const raw = [
-      selection.alg,
-      ...(selection.altAlgs && selection.altAlgs.length > 0
-        ? selection.altAlgs
-        : selection.altAlg
-        ? [selection.altAlg]
-        : []),
-    ].filter(Boolean);
+    const raw = [selection.alg, ...selection.altAlgs].filter(Boolean);
     return Array.from(new Set(raw));
-  }, [selection.alg, selection.altAlg, selection.altAlgs]);
+  }, [selection.alg, selection.altAlgs]);
 
   const baseAlg = availableAlgs[selectedAlgIndex] ?? selection.alg;
   const effectiveAlg = useMemo(
@@ -317,7 +311,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
 
     const timeoutId = window.setTimeout(() => {
       if (isMounted && !playerRef.current) {
-        setCdnTimedOut(true);
+        setInitTimedOut(true);
       }
     }, 6000);
 
@@ -329,7 +323,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         if (!isMounted || !containerRef.current || playerRef.current) return;
 
         window.clearTimeout(timeoutId);
-        setCdnTimedOut(false);
+        setInitTimedOut(false);
 
         const initial = latestPropsRef.current;
         const player = document.createElement(
@@ -408,7 +402,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
       } catch (err) {
         console.error('[CubeViewer] Error inicializando twisty-player:', err);
         if (isMounted) {
-          setCdnTimedOut(true);
+          setInitTimedOut(true);
         }
       }
     };
@@ -935,7 +929,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         {viewMode === '3D' && !playerReady && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="font-mono text-xs text-zinc-500">
-              {cdnTimedOut ? 'Sin conexión con cdn.cubing.net' : 'Cargando 3D…'}
+              {initTimedOut ? 'No se pudo inicializar el visor 3D' : 'Cargando 3D…'}
             </span>
           </div>
         )}

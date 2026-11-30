@@ -38,16 +38,12 @@ export interface CfopCase {
   visualStage?: VisualStage;
   /** Familia/categoría oficial del caso */
   category: string;
-  /** Alias de categoría para compatibilidad con filtros y UI */
-  subcategory: string;
   /** Etiqueta compacta de bloque/subsección (ej. 'OLL', 'Consejos Cruz', 'PLL Esquinas') */
   sectionBadge?: string;
   /** Algoritmo principal en notación WCA limpia compatible con <twisty-player> */
   alg: string;
   /** Variantes secundarias en notación WCA limpia */
   altAlgs: string[];
-  /** Opcional legacy: primera alternativa rápida */
-  altAlg?: string;
   /** Etiquetas descriptivas para [principal, alt1, alt2...] (ej. '2da forma', 'SUN+ANTISUN') */
   altAlgLabels?: string[];
   /** Nota o etiqueta original de la guía (ej. 'F (Sexy)×3 F\'', '2da forma', 'SUN+ANTISUN') */
@@ -70,8 +66,6 @@ export interface CfopCase {
   grip: string;
   /** Orientación / AUF recomendada antes de ejecutar */
   auf: string;
-  /** Setup opcional de SpeedCubeDB */
-  setup?: string;
 }
 
 export interface ActiveSelection {
@@ -80,7 +74,6 @@ export interface ActiveSelection {
   title: string;
   subtitle: string;
   alg: string;
-  altAlg?: string;
   altAlgs: string[];
   altAlgLabels?: string[];
   guideNote?: string;
@@ -101,8 +94,8 @@ export interface ActiveSelection {
 }
 
 /**
- * Tipado seguro para el Web Component nativo <twisty-player> cargado vía CDN,
- * evitando importar `cubing/twisty` desde node_modules en Vite.
+ * Tipado seguro para el Web Component nativo <twisty-player> registrado localmente
+ * desde `cubing/twisty`.
  */
 export interface TwistyCoarseTimelineInfo {
   playing: boolean;

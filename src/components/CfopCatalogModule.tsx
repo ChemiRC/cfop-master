@@ -15,24 +15,23 @@ import {
   X,
 } from 'lucide-react';
 import {
-  CFOP_CASES,
+  CASES_BY_STAGE,
   CFOP_REDUCIDO_CHAPTERS,
-  CFOP_REDUCIDO_CORE_IDS,
   CFOP_REDUCIDO_VIDEO_URL,
   CFOP_SUBCATEGORIES,
   CROSS_TIPS,
-  ESSENTIAL_F2L_IDS,
-  TWO_LOOK_OLL_IDS,
-  TWO_LOOK_PLL_IDS,
 } from '../data/cfopData';
 import type {
   CaseMastery,
   CfopCase,
   LearningStage,
   TopFaceColor,
-  VisualStage,
 } from '../types/cfop';
-import { countAlgMoves, mirrorAlgLR } from '../utils/algHelpers';
+import {
+  countAlgMoves,
+  mirrorAlgLR,
+  resolveVisualStage,
+} from '../utils/algHelpers';
 import { triggerHaptic } from '../utils/haptics';
 import { AlgNotationBadges } from './AlgNotationBadges';
 import { Cube2DPreview } from './Cube2DPreview';
@@ -109,21 +108,6 @@ const STAGE_META: Record<
   },
 };
 
-function isTwoLookCase(item: CfopCase): boolean {
-  if (item.twoLook) return true;
-  if (item.stage === 'Reducido') return CFOP_REDUCIDO_CORE_IDS.has(item.id);
-  if (item.stage === 'OLL') return TWO_LOOK_OLL_IDS.has(item.id);
-  if (item.stage === 'PLL') return TWO_LOOK_PLL_IDS.has(item.id);
-  if (item.stage === 'F2L') return ESSENTIAL_F2L_IDS.has(item.id);
-  return false;
-}
-
-function getPreviewStage(item: CfopCase): VisualStage {
-  if (item.visualStage) return item.visualStage;
-  if (item.stage === 'Reducido') return 'OLL';
-  return item.stage;
-}
-
 function getSectionBadgeClass(badge?: string): string {
   if (!badge) return 'border-zinc-700 bg-zinc-900 text-zinc-300';
   if (badge === 'OLL' || badge === 'Consejos Cruz') {
@@ -152,6 +136,309 @@ function loadInitialViewMode(): CatalogViewMode {
   }
   return 'list';
 }
+
+interface CatalogVisualTileProps {
+  item: CfopCase;
+  isSelected: boolean;
+  mastery: CaseMastery;
+  isLeftyGlobal: boolean;
+  topFace: TopFaceColor;
+  codeColor: string;
+  isReducido: boolean;
+  onSelect: (cfopCase: CfopCase) => void;
+  registerCardRef: (id: string, el: HTMLLIElement | null) => void;
+}
+
+const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
+  ({
+    item,
+    isSelected,
+    mastery,
+    isLeftyGlobal,
+    topFace,
+    codeColor,
+    isReducido,
+    onSelect,
+    registerCardRef,
+  }) => {
+    const setItemRef = useCallback(
+      (el: HTMLLIElement | null) => {
+        registerCardRef(item.id, el);
+      },
+      [item.id, registerCardRef]
+    );
+
+    const displayAlg = isLeftyGlobal ? mirrorAlgLR(item.alg) : item.alg;
+    const moveCount = countAlgMoves(displayAlg);
+    const previewStage = resolveVisualStage(item);
+
+    const tileBorderClass = isSelected
+      ? 'border-[#FAFAFA] bg-[#16161A]'
+      : mastery === 'mastered'
+      ? 'border-[#10B981]/45 bg-[#111113] hover:border-[#10B981]/75'
+      : mastery === 'practicing'
+      ? 'border-amber-500/45 bg-[#111113] hover:border-amber-500/75'
+      : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
+
+    return (
+      <li ref={setItemRef}>
+        <button
+          type="button"
+          onClick={() => onSelect(item)}
+          aria-pressed={isSelected}
+          className={`flex w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors active:bg-[#1C1C21] ${tileBorderClass}`}
+        >
+          {/* Meta superior fuera de los stickers */}
+          <div className="flex w-full items-center justify-between gap-1 px-0.5">
+            <span
+              translate="no"
+              className={`truncate font-mono text-[10px] font-semibold tabular-nums leading-none ${codeColor}`}
+            >
+              {item.code}
+            </span>
+            <div className="flex shrink-0 items-center gap-1">
+              {item.twoLook && !isReducido && (
+                <span className="rounded bg-zinc-800 px-1 font-mono text-[8px] font-semibold leading-[14px] text-zinc-300">
+                  2L
+                </span>
+              )}
+              {mastery !== 'unlearned' && (
+                <span
+                  aria-label={
+                    mastery === 'mastered' ? 'Dominado' : 'Practicando'
+                  }
+                  className={`h-2 w-2 rounded-full ${
+                    mastery === 'mastered' ? 'bg-[#10B981]' : 'bg-amber-400'
+                  }`}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Diagrama 2D 100% visible */}
+          <Cube2DPreview
+            alg={displayAlg}
+            stage={previewStage}
+            topFace={topFace}
+            fluid
+          />
+
+          {/* Nombre corto + HTM */}
+          <div className="flex w-full items-center justify-between gap-1 px-0.5">
+            <span className="truncate text-[10px] leading-tight text-zinc-400">
+              {item.name}
+            </span>
+            <span
+              translate="no"
+              className="shrink-0 font-mono text-[9px] tabular-nums text-zinc-600"
+            >
+              {moveCount}
+            </span>
+          </div>
+        </button>
+      </li>
+    );
+  }
+);
+CatalogVisualTile.displayName = 'CatalogVisualTile';
+
+interface CatalogListCardProps {
+  item: CfopCase;
+  isSelected: boolean;
+  mastery: CaseMastery;
+  isCopied: boolean;
+  isLeftyGlobal: boolean;
+  topFace: TopFaceColor;
+  codeColor: string;
+  onSelect: (cfopCase: CfopCase) => void;
+  onQuickCopy: (e: React.MouseEvent, caseId: string, algText: string) => void;
+  onCycleMastery: (id: string) => void;
+  registerCardRef: (id: string, el: HTMLLIElement | null) => void;
+}
+
+const CatalogListCard = React.memo<CatalogListCardProps>(
+  ({
+    item,
+    isSelected,
+    mastery,
+    isCopied,
+    isLeftyGlobal,
+    topFace,
+    codeColor,
+    onSelect,
+    onQuickCopy,
+    onCycleMastery,
+    registerCardRef,
+  }) => {
+    const setItemRef = useCallback(
+      (el: HTMLLIElement | null) => {
+        registerCardRef(item.id, el);
+      },
+      [item.id, registerCardRef]
+    );
+
+    const displayAlg = isLeftyGlobal ? mirrorAlgLR(item.alg) : item.alg;
+    const moveCount = countAlgMoves(displayAlg);
+    const altCount = item.altAlgs.length;
+    const previewStage = resolveVisualStage(item);
+
+    const cardBorderClass = isSelected
+      ? 'border-[#FAFAFA] bg-[#16161A]'
+      : mastery === 'mastered'
+      ? 'border-[#10B981]/35 bg-[#111113] hover:border-[#10B981]/60 hover:bg-[#16161A]'
+      : mastery === 'practicing'
+      ? 'border-amber-500/35 bg-[#111113] hover:border-amber-500/60 hover:bg-[#16161A]'
+      : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
+
+    const masteryBtnClass =
+      mastery === 'mastered'
+        ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
+        : mastery === 'practicing'
+        ? 'border-amber-500/50 bg-amber-500/15 text-amber-400'
+        : 'border-[#222226] bg-[#09090B] text-zinc-500 hover:border-zinc-700 hover:text-zinc-300';
+
+    const masteryLabel =
+      mastery === 'mastered'
+        ? 'Dominado'
+        : mastery === 'practicing'
+        ? 'Practicando'
+        : 'Por aprender';
+
+    return (
+      <li ref={setItemRef}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelect(item)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect(item);
+            }
+          }}
+          aria-pressed={isSelected}
+          className={`flex w-full cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-left transition-colors active:bg-[#1C1C21] sm:p-3 ${cardBorderClass}`}
+        >
+          <Cube2DPreview
+            alg={displayAlg}
+            stage={previewStage}
+            topFace={topFace}
+          />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span
+                  translate="no"
+                  className={`font-mono text-[11px] font-semibold tabular-nums ${codeColor}`}
+                >
+                  {item.code}
+                </span>
+
+                {item.sectionBadge ? (
+                  <span
+                    className={`rounded border px-1.5 font-mono text-[9px] font-medium leading-4 ${getSectionBadgeClass(
+                      item.sectionBadge
+                    )}`}
+                  >
+                    {item.sectionBadge}
+                  </span>
+                ) : (
+                  item.twoLook && (
+                    <span className="rounded border border-zinc-700 bg-zinc-900 px-1 font-mono text-[9px] font-medium leading-4 text-zinc-300">
+                      2-LOOK
+                    </span>
+                  )
+                )}
+
+                {altCount > 0 && (
+                  <span className="rounded border border-zinc-800 bg-[#09090B] px-1 font-mono text-[9px] leading-4 text-zinc-400">
+                    +{altCount} ALT
+                  </span>
+                )}
+
+                {isLeftyGlobal && (
+                  <span className="rounded border border-[#3B82F6]/40 px-1 font-mono text-[9px] font-medium leading-4 text-[#3B82F6]">
+                    ZURDO
+                  </span>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                {item.videoTimestamp && item.videoUrl && (
+                  <a
+                    href={item.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    title={`Ver en YouTube (${item.videoTimestamp})`}
+                    className="inline-flex h-7 items-center gap-0.5 rounded border border-[#222226] bg-[#09090B] px-1.5 font-mono text-[10px] tabular-nums text-zinc-400 transition-colors hover:border-[#10B981]/50 hover:text-[#10B981]"
+                  >
+                    <span>▶ {item.videoTimestamp}</span>
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={(e) => onQuickCopy(e, item.id, displayAlg)}
+                  aria-label={`Copiar algoritmo de ${item.name}`}
+                  title="Copiar algoritmo"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+                >
+                  {isCopied ? (
+                    <Check className="h-3.5 w-3.5 text-[#10B981]" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCycleMastery(item.id);
+                  }}
+                  aria-label={`${item.name}: ${masteryLabel}. Toca para cambiar estado`}
+                  title={`Estado: ${masteryLabel} · Toca para cambiar`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${masteryBtnClass}`}
+                >
+                  {mastery === 'mastered' ? (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  ) : mastery === 'practicing' ? (
+                    <Flame className="h-3.5 w-3.5" />
+                  ) : (
+                    <Circle className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <h3 className="mt-0.5 truncate text-sm font-semibold text-[#FAFAFA]">
+              {item.name}
+            </h3>
+
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-zinc-500">
+              <span className="truncate">
+                {item.guideNote ?? item.category}
+              </span>
+              <span
+                translate="no"
+                className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-600"
+              >
+                · {moveCount} HTM
+              </span>
+            </p>
+
+            <div className="mt-1.5">
+              <AlgNotationBadges alg={displayAlg} compact />
+            </div>
+          </div>
+        </div>
+      </li>
+    );
+  }
+);
+CatalogListCard.displayName = 'CatalogListCard';
 
 export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
   stage,
@@ -211,6 +498,13 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
     });
   }, []);
 
+  const registerCardRef = useCallback(
+    (id: string, el: HTMLLIElement | null) => {
+      cardRefs.current[id] = el;
+    },
+    []
+  );
+
   const handleQuickCopy = useCallback(
     async (e: React.MouseEvent, caseId: string, algText: string) => {
       e.stopPropagation();
@@ -231,14 +525,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
   const isReducido = stage === 'Reducido';
   const subcategories = CFOP_SUBCATEGORIES[stage] ?? ['Todos'];
   const meta = STAGE_META[stage];
-
-  const stageCases = useMemo(
-    () => CFOP_CASES.filter((item) => item.stage === stage),
-    [stage]
-  );
+  const stageCases = CASES_BY_STAGE[stage];
 
   const twoLookCount = useMemo(
-    () => stageCases.filter(isTwoLookCase).length,
+    () => stageCases.filter((item) => item.twoLook).length,
     [stageCases]
   );
 
@@ -258,7 +548,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
   const subcategoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Todos: stageCases.length };
     for (const c of stageCases) {
-      counts[c.subcategory] = (counts[c.subcategory] ?? 0) + 1;
+      counts[c.category] = (counts[c.category] ?? 0) + 1;
     }
     return counts;
   }, [stageCases]);
@@ -279,7 +569,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
     const query = searchQuery.trim().toLowerCase();
 
     return stageCases.filter((item) => {
-      if (scope === '2look' && !isTwoLookCase(item)) {
+      if (scope === '2look' && !item.twoLook) {
         return false;
       }
 
@@ -289,7 +579,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
 
       if (
         selectedSubcategory !== 'Todos' &&
-        item.subcategory !== selectedSubcategory
+        item.category !== selectedSubcategory
       ) {
         return false;
       }
@@ -309,12 +599,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
           unpaddedCode.replace(/\s+/g, ''),
           item.name,
           item.category,
-          item.subcategory,
           item.sectionBadge ?? '',
           item.guideNote ?? '',
           item.videoTimestamp ?? '',
           item.alg,
-          item.altAlg ?? '',
           ...item.altAlgs,
           ...(item.altAlgLabels ?? []),
           item.recognition,
@@ -801,273 +1089,40 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
       ) : viewMode === 'visual' ? (
         /* MODO CUADRÍCULA VISUAL 2D: 9–12 patrones escaneables en 1 pantalla móvil */
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredCases.map((item) => {
-            const isSelected = item.id === selectedCaseId;
-            const displayAlg = isLeftyGlobal
-              ? mirrorAlgLR(item.alg)
-              : item.alg;
-            const moveCount = countAlgMoves(displayAlg);
-            const twoLook = isTwoLookCase(item);
-            const mastery = getMastery(item.id);
-            const previewStage = getPreviewStage(item);
-
-            const tileBorderClass = isSelected
-              ? 'border-[#FAFAFA] bg-[#16161A]'
-              : mastery === 'mastered'
-              ? 'border-[#10B981]/45 bg-[#111113] hover:border-[#10B981]/75'
-              : mastery === 'practicing'
-              ? 'border-amber-500/45 bg-[#111113] hover:border-amber-500/75'
-              : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
-
-            return (
-              <li
-                key={item.id}
-                ref={(el) => {
-                  cardRefs.current[item.id] = el;
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    onSelectCase(item);
-                  }}
-                  aria-pressed={isSelected}
-                  className={`flex w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors active:bg-[#1C1C21] ${tileBorderClass}`}
-                >
-                  {/* Meta superior fuera de los stickers */}
-                  <div className="flex w-full items-center justify-between gap-1 px-0.5">
-                    <span
-                      translate="no"
-                      className={`truncate font-mono text-[10px] font-semibold tabular-nums leading-none ${meta.codeColor}`}
-                    >
-                      {item.code}
-                    </span>
-                    <div className="flex shrink-0 items-center gap-1">
-                      {twoLook && !isReducido && (
-                        <span className="rounded bg-zinc-800 px-1 font-mono text-[8px] font-semibold leading-[14px] text-zinc-300">
-                          2L
-                        </span>
-                      )}
-                      {mastery !== 'unlearned' && (
-                        <span
-                          aria-label={
-                            mastery === 'mastered' ? 'Dominado' : 'Practicando'
-                          }
-                          className={`h-2 w-2 rounded-full ${
-                            mastery === 'mastered'
-                              ? 'bg-[#10B981]'
-                              : 'bg-amber-400'
-                          }`}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Diagrama 2D 100% visible */}
-                  <Cube2DPreview
-                    alg={displayAlg}
-                    stage={previewStage}
-                    topFace={topFace}
-                    fluid
-                  />
-
-                  {/* Nombre corto + HTM */}
-                  <div className="flex w-full items-center justify-between gap-1 px-0.5">
-                    <span className="truncate text-[10px] leading-tight text-zinc-400">
-                      {item.name}
-                    </span>
-                    <span
-                      translate="no"
-                      className="shrink-0 font-mono text-[9px] tabular-nums text-zinc-600"
-                    >
-                      {moveCount}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
+          {filteredCases.map((item) => (
+            <CatalogVisualTile
+              key={item.id}
+              item={item}
+              isSelected={item.id === selectedCaseId}
+              mastery={getMastery(item.id)}
+              isLeftyGlobal={isLeftyGlobal}
+              topFace={topFace}
+              codeColor={meta.codeColor}
+              isReducido={isReducido}
+              onSelect={onSelectCase}
+              registerCardRef={registerCardRef}
+            />
+          ))}
         </ul>
       ) : (
         /* MODO LISTA DETALLADA: algoritmo chunked + acciones 1-tap (Copiar y Dominio) */
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          {filteredCases.map((item) => {
-            const isSelected = item.id === selectedCaseId;
-            const displayAlg = isLeftyGlobal
-              ? mirrorAlgLR(item.alg)
-              : item.alg;
-            const moveCount = countAlgMoves(displayAlg);
-            const twoLook = isTwoLookCase(item);
-            const altCount = item.altAlgs.length;
-            const mastery = getMastery(item.id);
-            const previewStage = getPreviewStage(item);
-            const isCopied = copiedCaseId === item.id;
-
-            const cardBorderClass = isSelected
-              ? 'border-[#FAFAFA] bg-[#16161A]'
-              : mastery === 'mastered'
-              ? 'border-[#10B981]/35 bg-[#111113] hover:border-[#10B981]/60 hover:bg-[#16161A]'
-              : mastery === 'practicing'
-              ? 'border-amber-500/35 bg-[#111113] hover:border-amber-500/60 hover:bg-[#16161A]'
-              : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
-
-            const masteryBtnClass =
-              mastery === 'mastered'
-                ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
-                : mastery === 'practicing'
-                ? 'border-amber-500/50 bg-amber-500/15 text-amber-400'
-                : 'border-[#222226] bg-[#09090B] text-zinc-500 hover:border-zinc-700 hover:text-zinc-300';
-
-            const masteryLabel =
-              mastery === 'mastered'
-                ? 'Dominado'
-                : mastery === 'practicing'
-                ? 'Practicando'
-                : 'Por aprender';
-
-            return (
-              <li
-                key={item.id}
-                ref={(el) => {
-                  cardRefs.current[item.id] = el;
-                }}
-              >
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    triggerHaptic('light');
-                    onSelectCase(item);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      triggerHaptic('light');
-                      onSelectCase(item);
-                    }
-                  }}
-                  aria-pressed={isSelected}
-                  className={`flex w-full cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-left transition-colors active:bg-[#1C1C21] sm:p-3 ${cardBorderClass}`}
-                >
-                  <Cube2DPreview
-                    alg={displayAlg}
-                    stage={previewStage}
-                    topFace={topFace}
-                  />
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-1.5">
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                        <span
-                          translate="no"
-                          className={`font-mono text-[11px] font-semibold tabular-nums ${meta.codeColor}`}
-                        >
-                          {item.code}
-                        </span>
-
-                        {item.sectionBadge ? (
-                          <span
-                            className={`rounded border px-1.5 font-mono text-[9px] font-medium leading-4 ${getSectionBadgeClass(
-                              item.sectionBadge
-                            )}`}
-                          >
-                            {item.sectionBadge}
-                          </span>
-                        ) : (
-                          twoLook && (
-                            <span className="rounded border border-zinc-700 bg-zinc-900 px-1 font-mono text-[9px] font-medium leading-4 text-zinc-300">
-                              2-LOOK
-                            </span>
-                          )
-                        )}
-
-                        {altCount > 0 && (
-                          <span className="rounded border border-zinc-800 bg-[#09090B] px-1 font-mono text-[9px] leading-4 text-zinc-400">
-                            +{altCount} ALT
-                          </span>
-                        )}
-
-                        {isLeftyGlobal && (
-                          <span className="rounded border border-[#3B82F6]/40 px-1 font-mono text-[9px] font-medium leading-4 text-[#3B82F6]">
-                            ZURDO
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1">
-                        {item.videoTimestamp && item.videoUrl && (
-                          <a
-                            href={item.videoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            title={`Ver en YouTube (${item.videoTimestamp})`}
-                            className="inline-flex h-7 items-center gap-0.5 rounded border border-[#222226] bg-[#09090B] px-1.5 font-mono text-[10px] tabular-nums text-zinc-400 transition-colors hover:border-[#10B981]/50 hover:text-[#10B981]"
-                          >
-                            <span>▶ {item.videoTimestamp}</span>
-                          </a>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={(e) => handleQuickCopy(e, item.id, displayAlg)}
-                          aria-label={`Copiar algoritmo de ${item.name}`}
-                          title="Copiar algoritmo"
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
-                        >
-                          {isCopied ? (
-                            <Check className="h-3.5 w-3.5 text-[#10B981]" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCycleMastery(item.id);
-                          }}
-                          aria-label={`${item.name}: ${masteryLabel}. Toca para cambiar estado`}
-                          title={`Estado: ${masteryLabel} · Toca para cambiar`}
-                          className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${masteryBtnClass}`}
-                        >
-                          {mastery === 'mastered' ? (
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                          ) : mastery === 'practicing' ? (
-                            <Flame className="h-3.5 w-3.5" />
-                          ) : (
-                            <Circle className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    <h3 className="mt-0.5 truncate text-sm font-semibold text-[#FAFAFA]">
-                      {item.name}
-                    </h3>
-
-                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-zinc-500">
-                      <span className="truncate">
-                        {item.guideNote ?? item.subcategory}
-                      </span>
-                      <span
-                        translate="no"
-                        className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-600"
-                      >
-                        · {moveCount} HTM
-                      </span>
-                    </p>
-
-                    <div className="mt-1.5">
-                      <AlgNotationBadges alg={displayAlg} compact />
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {filteredCases.map((item) => (
+            <CatalogListCard
+              key={item.id}
+              item={item}
+              isSelected={item.id === selectedCaseId}
+              mastery={getMastery(item.id)}
+              isCopied={copiedCaseId === item.id}
+              isLeftyGlobal={isLeftyGlobal}
+              topFace={topFace}
+              codeColor={meta.codeColor}
+              onSelect={onSelectCase}
+              onQuickCopy={handleQuickCopy}
+              onCycleMastery={onCycleMastery}
+              registerCardRef={registerCardRef}
+            />
+          ))}
         </ul>
       )}
     </div>

@@ -1,3 +1,5 @@
+import type { CfopCase, VisualStage } from '../types/cfop';
+
 export interface TriggerSegment {
   type: 'trigger' | 'moves';
   moves: string[];
@@ -153,6 +155,41 @@ export function segmentAlgWithTriggers(alg: string): TriggerSegment[] {
   return segments;
 }
 
+const MIRROR_SWAP_BASE: Record<string, string> = {
+  R: 'L',
+  L: 'R',
+  r: 'l',
+  l: 'r',
+  U: 'U',
+  u: 'u',
+  D: 'D',
+  d: 'd',
+  F: 'F',
+  f: 'f',
+  B: 'B',
+  b: 'b',
+  M: 'M',
+  E: 'E',
+  S: 'S',
+  x: 'x',
+  y: 'y',
+  z: 'z',
+};
+
+const MIRROR_SAME_DIRECTION = new Set(['M', 'x']);
+
+/**
+ * Resuelve la etapa visual real para diagramas 2D y stickering 3D
+ * (unificando casos de CFOP Reducido y etapas estándar).
+ */
+export function resolveVisualStage(
+  item: Pick<CfopCase, 'stage' | 'visualStage'>
+): VisualStage {
+  if (item.visualStage) return item.visualStage;
+  if (item.stage === 'Reducido') return 'OLL';
+  return item.stage;
+}
+
 /**
  * Refleja un algoritmo Izquierda <-> Derecha (R <-> L, r <-> l, invierte sentido de U/D/F/B/y/z/S/E).
  * M y x mantienen su sentido simple porque giran en el mismo plano sagital (YZ) perpendicular al espejo L<->R.
@@ -160,39 +197,16 @@ export function segmentAlgWithTriggers(alg: string): TriggerSegment[] {
 export function mirrorAlgLR(alg: string): string {
   const tokens = splitAlgMoves(alg);
 
-  const swapBase: Record<string, string> = {
-    R: 'L',
-    L: 'R',
-    r: 'l',
-    l: 'r',
-    U: 'U',
-    u: 'u',
-    D: 'D',
-    d: 'd',
-    F: 'F',
-    f: 'f',
-    B: 'B',
-    b: 'b',
-    M: 'M',
-    E: 'E',
-    S: 'S',
-    x: 'x',
-    y: 'y',
-    z: 'z',
-  };
-
-  const sameDirectionOnMirror = new Set(['M', 'x']);
-
   return tokens
     .map((token) => {
       const match = token.match(/^([RLUDFBrludfbMESxyz])(2|')?$/);
       if (!match) return token;
       const [, base, mod = ''] = match;
-      const mappedBase = swapBase[base] ?? base;
+      const mappedBase = MIRROR_SWAP_BASE[base] ?? base;
       if (mod === '2') {
         return `${mappedBase}2`;
       }
-      if (sameDirectionOnMirror.has(base)) {
+      if (MIRROR_SAME_DIRECTION.has(base)) {
         return `${mappedBase}${mod}`;
       }
       const invertedMod = mod === "'" ? '' : "'";
