@@ -377,35 +377,15 @@ export const TimerModule: React.FC = () => {
     ? 'text-[#10B981]'
     : 'text-[#FAFAFA]';
 
-  const statusMeta = isCountdown
-    ? {
-        dot: 'bg-[#EF4444]',
-        badge: 'CONTEO',
-        caption: 'Sigue manteniendo presionado hasta llegar a 0…',
-      }
+  const statusCaption = isCountdown
+    ? 'Sigue manteniendo presionado hasta llegar a 0…'
     : isReady
-    ? {
-        dot: 'bg-[#10B981]',
-        badge: 'LISTO · 0.00',
-        caption: 'Suelta ahora para arrancar el cronómetro',
-      }
+    ? 'Suelta ahora para arrancar el cronómetro'
     : isRunning
-    ? {
-        dot: 'bg-[#FAFAFA]',
-        badge: 'CORRIENDO',
-        caption: 'Presiona cualquier tecla o toca la pantalla para detener',
-      }
+    ? 'Presiona cualquier tecla o toca la pantalla para detener'
     : isStopped
-    ? {
-        dot: 'bg-[#3B82F6]',
-        badge: 'TIEMPO FINAL',
-        caption: 'Mantén Espacio o la pantalla para el siguiente intento',
-      }
-    : {
-        dot: 'bg-zinc-500',
-        badge: 'EN ESPERA',
-        caption: 'Mantén presionado Espacio o toca la pantalla',
-      };
+    ? 'Mantén Espacio o la pantalla para el siguiente intento'
+    : 'Mantén presionado Espacio o toca la pantalla';
 
   const stopBubble = (e: React.SyntheticEvent) => {
     e.stopPropagation();
@@ -420,7 +400,7 @@ export const TimerModule: React.FC = () => {
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeave}
-      className={`timer-surface h-timer-viewport relative flex w-full flex-1 flex-col justify-between overflow-hidden px-4 py-4 transition-colors sm:px-8 sm:py-8 ${
+      className={`timer-surface h-timer-viewport relative flex w-full flex-1 flex-col justify-between overflow-hidden px-4 py-6 transition-colors duration-150 sm:px-8 sm:py-8 ${
         isReady
           ? 'bg-[#10B981]/[0.03]'
           : isCountdown
@@ -428,62 +408,57 @@ export const TimerModule: React.FC = () => {
           : 'bg-transparent'
       }`}
     >
-      {/* Zona superior: Scramble WCA en memoria (se desvanece durante el solve) */}
+      {/* Zona superior limpia: solo scramble WCA + botones discretos de plano 2D y nuevo scramble */}
       <div
-        className={`mx-auto flex w-full max-w-2xl flex-col items-center gap-2 transition-opacity duration-150 ${
+        className={`mx-auto flex w-full max-w-2xl flex-col items-center gap-3 transition-opacity duration-150 ${
           isRunning ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
-        <div className="inline-flex items-center gap-2 rounded-md border border-[#222226] bg-[#111113] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-          <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
-          <span>{statusMeta.badge}</span>
-          <span className="text-zinc-700">·</span>
-          <span className="text-zinc-500">SESIÓN EN MEMORIA</span>
-        </div>
-
         <div
           onTouchStart={stopBubble}
           onTouchEnd={stopBubble}
           onMouseDown={stopBubble}
           onMouseUp={stopBubble}
-          className="flex max-w-full items-center gap-1.5 rounded-lg border border-[#222226] bg-[#111113]/90 px-3 py-2"
+          className="flex max-w-full items-center justify-center gap-2"
         >
           <p
             translate="no"
-            className="text-center font-mono text-xs leading-relaxed tracking-wide text-zinc-300 tabular-nums sm:text-sm"
+            className="text-center font-mono text-sm leading-relaxed tracking-wider text-zinc-200 tabular-nums sm:text-base"
           >
             {scramble}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('selection');
-              setShowScrambleNet((prev) => !prev);
-            }}
-            aria-pressed={showScrambleNet}
-            aria-label={
-              showScrambleNet
-                ? 'Ocultar vista previa 2D del scramble'
-                : 'Mostrar vista previa 2D del scramble'
-            }
-            title="Vista 2D del scramble (WCA: U Blanca, F Verde)"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
-              showScrambleNet
-                ? 'border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B]'
-                : 'border-[#222226] bg-[#09090B] text-zinc-400 hover:border-zinc-700 hover:text-[#FAFAFA]'
-            }`}
-          >
-            <Grid3X3 className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleRefreshScramble}
-            aria-label="Nuevo scramble"
-            title="Generar nuevo scramble WCA"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA]"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('selection');
+                setShowScrambleNet((prev) => !prev);
+              }}
+              aria-pressed={showScrambleNet}
+              aria-label={
+                showScrambleNet
+                  ? 'Ocultar vista previa 2D del scramble'
+                  : 'Mostrar vista previa 2D del scramble'
+              }
+              title="Vista 2D del scramble (WCA: U Blanca, F Verde)"
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 ${
+                showScrambleNet
+                  ? 'bg-[#1A1A20] text-[#FAFAFA]'
+                  : 'text-zinc-500 hover:bg-[#17171B] hover:text-[#FAFAFA]'
+              }`}
+            >
+              <Grid3X3 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleRefreshScramble}
+              aria-label="Nuevo scramble"
+              title="Generar nuevo scramble WCA"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-500 transition-colors duration-150 hover:bg-[#17171B] hover:text-[#FAFAFA]"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Vista previa 2D desplegada WCA sin estado (inline bajo scramble en móvil, esquina inf-der en desktop) */}
@@ -494,7 +469,7 @@ export const TimerModule: React.FC = () => {
             onMouseDown={stopBubble}
             onMouseUp={stopBubble}
             aria-label="Vista previa 2D del scramble en orientación WCA (Blanca arriba, Verde al frente)"
-            className="mt-1 flex flex-col items-center gap-1 rounded-lg border border-[#222226] bg-[#111113]/95 p-2 shadow-lg backdrop-blur-sm lg:absolute lg:right-6 lg:bottom-5 lg:z-10 lg:mt-0"
+            className="mt-1 flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-[#111114] p-3 lg:absolute lg:right-6 lg:bottom-5 lg:z-10 lg:mt-0"
           >
             <svg
               viewBox="0 0 152 115"
@@ -514,8 +489,8 @@ export const TimerModule: React.FC = () => {
                       width={35}
                       height={35}
                       rx={2.5}
-                      fill="#09090B"
-                      stroke="#222226"
+                      fill="#141418"
+                      stroke="rgba(255, 255, 255, 0.08)"
                       strokeWidth={0.8}
                     />
                     {grid.map((rColors, rIdx) =>
@@ -537,7 +512,7 @@ export const TimerModule: React.FC = () => {
                 );
               })}
             </svg>
-            <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-500">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
               WCA · U Blanca · F Verde
             </span>
           </div>
@@ -545,19 +520,19 @@ export const TimerModule: React.FC = () => {
       </div>
 
       {/* Centro: Reloj gigante de precisión con tabular-nums */}
-      <div className="my-auto flex flex-col items-center justify-center py-3 text-center sm:py-6">
+      <div className="my-auto flex flex-col items-center justify-center py-4 text-center sm:py-6">
         <div
           translate="no"
           aria-live={isRunning ? 'off' : 'polite'}
-          className={`font-mono text-[clamp(4.75rem,20vw,10.5rem)] font-semibold leading-none tracking-tight tabular-nums transition-colors duration-100 ${mainColorClass}`}
+          className={`font-mono text-[clamp(4.75rem,20vw,10.5rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums transition-colors duration-100 ${mainColorClass}`}
         >
           {mainDisplay}
         </div>
 
-        {/* Indicador visual discreto de pasos 3 -> 2 -> 1 -> 0 */}
+        {/* Marcas de precisión 2px de pasos 3 -> 2 -> 1 -> 0 */}
         <div
           aria-hidden="true"
-          className={`mt-5 flex items-center gap-2 transition-opacity duration-150 ${
+          className={`mt-6 flex items-center gap-2 transition-opacity duration-150 ${
             isRunning ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -566,19 +541,19 @@ export const TimerModule: React.FC = () => {
             return (
               <span
                 key={step}
-                className={`h-1.5 w-7 rounded-full transition-colors duration-100 ${
+                className={`h-[2px] w-6 rounded-[1px] transition-colors duration-100 ${
                   isReady
                     ? 'bg-[#10B981]'
                     : passed
                     ? 'bg-[#EF4444]'
-                    : 'bg-zinc-800'
+                    : 'bg-white/15'
                 }`}
               />
             );
           })}
           <span
-            className={`h-1.5 w-7 rounded-full transition-colors duration-100 ${
-              isReady ? 'bg-[#10B981]' : 'bg-zinc-800'
+            className={`h-[2px] w-6 rounded-[1px] transition-colors duration-100 ${
+              isReady ? 'bg-[#10B981]' : 'bg-white/15'
             }`}
           />
         </div>
@@ -592,7 +567,7 @@ export const TimerModule: React.FC = () => {
               : 'text-zinc-500'
           }`}
         >
-          {statusMeta.caption}
+          {statusCaption}
         </p>
 
         {/* Botón rápido de reinicio en memoria cuando está detenido */}
@@ -601,7 +576,7 @@ export const TimerModule: React.FC = () => {
           onTouchEnd={stopBubble}
           onMouseDown={stopBubble}
           onMouseUp={stopBubble}
-          className={`mt-5 min-h-[2.5rem] transition-opacity duration-150 ${
+          className={`mt-5 min-h-[2.75rem] transition-opacity duration-150 ${
             isStopped ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
@@ -609,18 +584,18 @@ export const TimerModule: React.FC = () => {
             type="button"
             onClick={handleReset}
             tabIndex={isStopped ? 0 : -1}
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-[#222226] bg-[#111113] px-3.5 font-mono text-xs text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-[#16161A] hover:text-[#FAFAFA]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/[0.1] bg-[#111114] px-4 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-white/[0.18] hover:bg-[#17171B] hover:text-[#FAFAFA]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reiniciar a 0.00</span>
-            <kbd className="hidden rounded border border-zinc-800 bg-[#09090B] px-1.5 py-0.5 text-[10px] text-zinc-400 lg:inline">
+            <kbd className="hidden rounded border border-white/[0.12] bg-[#17171B] px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 lg:inline">
               R
             </kbd>
           </button>
         </div>
       </div>
 
-      {/* Zona inferior: Indicaciones discretas de uso (PC vs Móvil) */}
+      {/* Zona inferior: Indicaciones discretas sin caja (PC vs Móvil) */}
       <div
         className={`mx-auto flex w-full max-w-2xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center font-mono text-[11px] text-zinc-500 transition-opacity duration-150 ${
           isRunning ? 'pointer-events-none opacity-0' : 'opacity-100'
@@ -629,23 +604,23 @@ export const TimerModule: React.FC = () => {
         {/* Indicaciones Desktop */}
         <div className="hidden flex-wrap items-center justify-center gap-4 lg:flex">
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-zinc-800 bg-[#111113] px-2 py-0.5 text-[10px] text-zinc-300">
+            <kbd className="rounded border border-white/[0.1] bg-[#111114] px-1.5 py-0.5 text-[10px] leading-none text-zinc-300">
               Espacio
             </kbd>
             <span>Mantener (3 → 2 → 1 → 0 verde)</span>
           </span>
-          <span className="text-zinc-800">|</span>
+          <span className="text-white/15">|</span>
           <span>Soltar en 0 verde para iniciar</span>
-          <span className="text-zinc-800">|</span>
+          <span className="text-white/15">|</span>
           <span>Cualquier tecla para detener</span>
         </div>
 
         {/* Indicaciones Móvil */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:hidden">
           <span>Mantén tocada la pantalla (3 → 2 → 1 → 0)</span>
-          <span className="text-zinc-700">·</span>
+          <span className="text-white/20">·</span>
           <span>Suelta en verde</span>
-          <span className="text-zinc-700">·</span>
+          <span className="text-white/20">·</span>
           <span>Toca para parar</span>
         </div>
       </div>

@@ -42,10 +42,10 @@ const LEGEND_BY_TOP: Record<
     { face: 'U', color: 'bg-[#EAB308]', label: 'Arriba (Amarilla)' },
     { face: 'F', color: 'bg-[#10B981]', label: 'Frente (Verde)' },
     { face: 'R', color: 'bg-[#F97316]', label: 'Derecha (Naranja)' },
-    { face: 'D', color: 'bg-[#FAFAFA]', label: 'Abajo (Blanca)' },
+    { face: 'D', color: 'bg-[#F3F3F6]', label: 'Abajo (Blanca)' },
   ],
   white: [
-    { face: 'U', color: 'bg-[#FAFAFA]', label: 'Arriba (Blanca)' },
+    { face: 'U', color: 'bg-[#F3F3F6]', label: 'Arriba (Blanca)' },
     { face: 'F', color: 'bg-[#10B981]', label: 'Frente (Verde)' },
     { face: 'R', color: 'bg-[#EF4444]', label: 'Derecha (Roja)' },
     { face: 'D', color: 'bg-[#EAB308]', label: 'Abajo (Amarilla)' },
@@ -79,36 +79,33 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
     activeCategory === 'all' ? CATEGORY_ORDER : [activeCategory];
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* Encabezado + Reglas de sintaxis */}
-      <section className="rounded-lg border border-[#222226] bg-[#111113] p-3 sm:p-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <h1 className="text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+    <div className="space-y-4">
+      {/* Encabezado + Reglas de sintaxis en retícula 1px */}
+      <section className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114]">
+        <div className="flex items-baseline justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
+          <h1 className="text-lg font-semibold leading-tight tracking-[-0.02em] text-[#FAFAFA]">
             Notación
           </h1>
-          <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+          <span className="font-mono text-xs tabular-nums text-zinc-400">
             {NOTATION_MOVES.length} movs
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px bg-white/[0.07] sm:grid-cols-4">
           {NOTATION_RULES.map((rule) => (
-            <div
-              key={rule.symbol}
-              className="rounded-md border border-[#222226] bg-[#09090B] p-2.5"
-            >
-              <div className="flex items-center justify-between gap-1.5">
+            <div key={rule.symbol} className="bg-[#111114] p-4">
+              <div className="flex items-baseline justify-between gap-1.5">
                 <span
                   translate="no"
-                  className="font-mono text-lg font-bold leading-none tabular-nums text-[#FAFAFA]"
+                  className="font-mono text-base font-semibold leading-none tabular-nums text-[#FAFAFA]"
                 >
                   {rule.symbol}
                 </span>
-                <span className="font-mono text-[10px] tabular-nums text-zinc-500">
+                <span className="font-mono text-[10px] tabular-nums text-zinc-400">
                   {rule.badge}
                 </span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-zinc-400 sm:text-xs">
+              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
                 {rule.explanation}
               </p>
             </div>
@@ -116,9 +113,9 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
         </div>
       </section>
 
-      {/* Filtro de categorías: scroll horizontal en móvil */}
+      {/* Filtro de categorías con mayor altura táctil móvil */}
       <div className="-mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-lg border border-[#222226] bg-[#111113] p-1">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-white/[0.07] bg-[#111114] p-1">
           {(['all', ...CATEGORY_ORDER] as const).map((cat) => {
             const active = activeCategory === cat;
             const label = cat === 'all' ? 'Todos' : NOTATION_CATEGORY_LABELS[cat].label;
@@ -130,10 +127,10 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
                   triggerHaptic('selection');
                   setActiveCategory(cat);
                 }}
-                className={`h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors ${
+                className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3 text-xs transition-colors duration-150 lg:h-8 ${
                   active
-                    ? 'bg-[#FAFAFA] text-[#09090B]'
-                    : 'text-zinc-400 hover:bg-[#16161A] hover:text-zinc-200'
+                    ? 'bg-[#FAFAFA] font-semibold text-[#09090B]'
+                    : 'font-medium text-zinc-400 hover:bg-[#17171B] hover:text-[#FAFAFA]'
                 }`}
               >
                 {label}
@@ -143,7 +140,7 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
         </div>
       </div>
 
-      {/* Matrices de movimientos */}
+      {/* Matrices de movimientos con celdas amplias */}
       {visibleCategories.map((cat) => {
         const meta = NOTATION_CATEGORY_LABELS[cat];
         const moves = NOTATION_MOVES.filter((m) => m.category === cat);
@@ -151,16 +148,18 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
         return (
           <section
             key={cat}
-            className="rounded-lg border border-[#222226] bg-[#111113] p-3 sm:p-4"
+            className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114]"
           >
-            <div className="mb-2.5 flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#FAFAFA]">{meta.label}</h2>
+            <div className="flex items-baseline justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
+              <h2 className="shrink-0 text-sm font-semibold tracking-[-0.015em] text-[#FAFAFA]">
+                {meta.label}
+              </h2>
               <span className="truncate font-mono text-[11px] text-zinc-500">
                 {meta.subtitle}
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 sm:gap-2">
+            <div className="grid grid-cols-4 gap-px bg-white/[0.07] sm:grid-cols-6">
               {moves.map((item) => {
                 const isActive = selectedId === item.id;
                 return (
@@ -175,21 +174,21 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
                       onSelectMove(item);
                     }}
                     aria-label={`${item.move}: ${item.name}`}
-                    className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-md border transition-colors active:bg-[#1C1C21] ${
+                    className={`flex min-h-[64px] flex-col items-center justify-center gap-1 transition-colors duration-150 active:bg-[#1F1F25] ${
                       isActive
-                        ? 'border-[#FAFAFA] bg-[#16161A]'
-                        : 'border-[#222226] bg-[#09090B] hover:border-zinc-700 hover:bg-[#16161A]'
+                        ? 'bg-[#18181D] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.75)]'
+                        : 'bg-[#111114] hover:bg-[#17171B]'
                     }`}
                   >
                     <span
                       translate="no"
-                      className="font-mono text-lg font-bold leading-none tabular-nums text-[#FAFAFA]"
+                      className="font-mono text-lg font-semibold leading-none tabular-nums text-[#FAFAFA]"
                     >
                       {item.move}
                     </span>
                     <span
                       translate="no"
-                      className="font-mono text-[10px] tabular-nums text-zinc-500"
+                      className="font-mono text-[11px] tabular-nums text-zinc-400"
                     >
                       {compactDirection(item.move)}
                     </span>
@@ -201,16 +200,18 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
         );
       })}
 
-      {/* Triggers fundamentales */}
-      <section className="rounded-lg border border-[#222226] bg-[#111113] p-3 sm:p-4">
-        <div className="mb-2.5 flex items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#FAFAFA]">Triggers</h2>
+      {/* Triggers fundamentales con notación legible text-sm */}
+      <section className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114]">
+        <div className="flex items-baseline justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
+          <h2 className="text-sm font-semibold tracking-[-0.015em] text-[#FAFAFA]">
+            Triggers
+          </h2>
           <span className="font-mono text-[11px] text-zinc-500">
             Secuencias base
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2">
+        <div className="grid grid-cols-1 gap-px bg-white/[0.07] sm:grid-cols-2">
           {FUNDAMENTAL_TRIGGERS.map((trig) => {
             const isActive = selectedId === trig.id;
             return (
@@ -224,18 +225,18 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
                   triggerHaptic('light');
                   onSelectTrigger(trig);
                 }}
-                className={`flex min-h-[48px] items-center justify-between gap-2 rounded-md border px-3 py-2 text-left transition-colors active:bg-[#1C1C21] ${
+                className={`flex min-h-[56px] items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 active:bg-[#1F1F25] ${
                   isActive
-                    ? 'border-[#FAFAFA] bg-[#16161A]'
-                    : 'border-[#222226] bg-[#09090B] hover:border-zinc-700 hover:bg-[#16161A]'
+                    ? 'bg-[#18181D] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.75)]'
+                    : 'bg-[#111114] hover:bg-[#17171B]'
                 }`}
               >
-                <span className="text-sm font-medium text-[#FAFAFA]">
+                <span className="text-sm font-semibold text-[#FAFAFA]">
                   {trig.name}
                 </span>
                 <span
                   translate="no"
-                  className="font-mono text-xs tabular-nums text-zinc-300"
+                  className="font-mono text-sm tracking-wide tabular-nums text-zinc-300"
                 >
                   {trig.alg}
                 </span>
@@ -246,14 +247,22 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
       </section>
 
       {/* Leyenda de orientación sincronizada con topFace */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md border border-[#222226] bg-[#111113] px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.07] bg-[#111114] px-4 py-3">
         <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
           Orientación
         </span>
         {legendItems.map((item) => (
-          <span key={item.face} className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
-            <span className={`h-2.5 w-2.5 rounded-sm border border-zinc-700/60 ${item.color}`} />
-            <span translate="no" className="font-mono font-semibold text-zinc-200">
+          <span
+            key={item.face}
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-300"
+          >
+            <span
+              className={`h-2.5 w-2.5 rounded-[2px] border border-white/20 ${item.color}`}
+            />
+            <span
+              translate="no"
+              className="font-mono font-semibold text-[#FAFAFA]"
+            >
               {item.face}
             </span>
             <span>{item.label}</span>

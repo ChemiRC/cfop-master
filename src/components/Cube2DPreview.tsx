@@ -54,11 +54,16 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
     );
     const isLastLayer = stage === 'OLL' || stage === 'PLL';
     const topPrimaryColor = topFace === 'yellow' ? '#EAB308' : '#FAFAFA';
+    const hasCustomRadius = Boolean(
+      className && /\brounded(?:-[\w[\]]+)?\b/.test(className)
+    );
     const boxClassName = className
-      ? `flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#222226] bg-[#09090B] ${className}`
+      ? `flex shrink-0 items-center justify-center overflow-hidden border border-white/[0.07] bg-[#0B0B0E] ${
+          hasCustomRadius ? '' : 'rounded-xl'
+        } ${className}`
       : fluid
-      ? 'flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border border-[#222226] bg-[#09090B] p-1'
-      : 'flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#222226] bg-[#09090B] p-1 sm:h-20 sm:w-20';
+      ? 'flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-2'
+      : 'flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-1.5 sm:h-20 sm:w-20';
 
     if (isLastLayer) {
       const cellSize = 18;
@@ -77,9 +82,9 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
           stage === 'PLL'
             ? topPrimaryColor
             : cell.masked
-            ? '#18181C'
+            ? '#1F1F26'
             : topPrimaryColor;
-        const fillOpacity = stage === 'PLL' ? 0.88 : 1;
+        const fillOpacity = stage === 'PLL' ? 0.9 : 1;
 
         return (
           <rect
@@ -91,8 +96,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
             rx={2}
             fill={fill}
             fillOpacity={fillOpacity}
-            stroke={cell.masked && stage === 'OLL' ? '#27272A' : '#09090B'}
-            strokeWidth={1.1}
+            stroke={cell.masked && stage === 'OLL' ? '#2B2B33' : '#0A0A0C'}
+            strokeWidth={1}
           />
         );
       };
@@ -124,7 +129,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
               y1={sy}
               x2={ex}
               y2={ey}
-              stroke="#09090B"
+              stroke="#0A0A0C"
               strokeWidth={2.8}
               strokeLinecap="round"
             />
@@ -133,7 +138,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
               y1={sy}
               x2={ex}
               y2={ey}
-              stroke="#09090B"
+              stroke="#0A0A0C"
               strokeWidth={1.65}
               strokeLinecap="round"
               markerEnd={`url(#${markerUid}-end)`}
@@ -163,7 +168,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                   markerHeight="3.6"
                   orient="auto"
                 >
-                  <path d="M 0 0.6 L 5.4 3 L 0 5.4 z" fill="#09090B" />
+                  <path d="M 0 0.6 L 5.4 3 L 0 5.4 z" fill="#0A0A0C" />
                 </marker>
                 <marker
                   id={`${markerUid}-start`}
@@ -174,7 +179,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                   markerHeight="3.6"
                   orient="auto"
                 >
-                  <path d="M 6 0.6 L 0.6 3 L 6 5.4 z" fill="#09090B" />
+                  <path d="M 6 0.6 L 0.6 3 L 6 5.4 z" fill="#0A0A0C" />
                 </marker>
               </defs>
             )}
@@ -185,8 +190,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
               width={65}
               height={65}
               rx={4}
-              fill="#111113"
-              stroke="#222226"
+              fill="#141418"
+              stroke="rgba(255, 255, 255, 0.08)"
               strokeWidth={1}
             />
 
@@ -199,8 +204,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                 width={cellSize - barInset * 2}
                 height={barThick}
                 rx={1.5}
-                fill={cell.masked ? '#141418' : cell.color}
-                stroke={cell.masked ? '#222226' : '#09090B'}
+                fill={cell.masked ? '#1F1F26' : cell.color}
+                stroke={cell.masked ? '#2B2B33' : '#0A0A0C'}
                 strokeWidth={0.7}
               />
             ))}
@@ -214,8 +219,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                 width={cellSize - barInset * 2}
                 height={barThick}
                 rx={1.5}
-                fill={cell.masked ? '#141418' : cell.color}
-                stroke={cell.masked ? '#222226' : '#09090B'}
+                fill={cell.masked ? '#1F1F26' : cell.color}
+                stroke={cell.masked ? '#2B2B33' : '#0A0A0C'}
                 strokeWidth={0.7}
               />
             ))}
@@ -229,8 +234,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                 width={barThick}
                 height={cellSize - barInset * 2}
                 rx={1.5}
-                fill={cell.masked ? '#141418' : cell.color}
-                stroke={cell.masked ? '#222226' : '#09090B'}
+                fill={cell.masked ? '#1F1F26' : cell.color}
+                stroke={cell.masked ? '#2B2B33' : '#0A0A0C'}
                 strokeWidth={0.7}
               />
             ))}
@@ -244,8 +249,8 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                 width={barThick}
                 height={cellSize - barInset * 2}
                 rx={1.5}
-                fill={cell.masked ? '#141418' : cell.color}
-                stroke={cell.masked ? '#222226' : '#09090B'}
+                fill={cell.masked ? '#1F1F26' : cell.color}
+                stroke={cell.masked ? '#2B2B33' : '#0A0A0C'}
                 strokeWidth={0.7}
               />
             ))}
@@ -289,6 +294,11 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
       ufr[1] + c * eB[1] + r * eD[1],
     ];
 
+    const resolveIsoFill = (cell: StickerCell) =>
+      cell.color === '#1F1F24' ? '#1F1F26' : cell.color;
+    const resolveIsoStroke = (cell: StickerCell) =>
+      cell.color === '#1F1F24' ? '#2B2B33' : '#0A0A0C';
+
     return (
       <div aria-hidden="true" className={boxClassName}>
         <svg
@@ -298,9 +308,9 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
         >
           <polygon
             points={`${ubl[0]},${ubl[1]} ${ubl[0] + 3 * eR[0]},${ubl[1] + 3 * eR[1]} ${ubl[0] + 3 * eR[0]},${ubl[1] + 3 * eR[1] + 3 * eD[1]} ${ufr[0]},${ufr[1] + 3 * eD[1]} ${ulf[0]},${ulf[1] + 3 * eD[1]} ${ulf[0]},${ulf[1]}`}
-            fill="#09090B"
-            stroke="#222226"
-            strokeWidth={1.4}
+            fill="#141418"
+            stroke="rgba(255, 255, 255, 0.08)"
+            strokeWidth={1.2}
             strokeLinejoin="round"
           />
 
@@ -315,13 +325,13 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                   ptU(r + 1, c),
                   0.12
                 )}
-                fill={cell.color}
+                fill={resolveIsoFill(cell)}
                 fillOpacity={
                   stage === 'F2L' && cell.masked && cell.color !== '#1F1F24'
                     ? 0.45
                     : 1
                 }
-                stroke="#09090B"
+                stroke={resolveIsoStroke(cell)}
                 strokeWidth={0.8}
                 strokeLinejoin="round"
               />
@@ -339,13 +349,13 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                   ptF(r + 1, c),
                   0.12
                 )}
-                fill={cell.color}
+                fill={resolveIsoFill(cell)}
                 fillOpacity={
                   stage === 'F2L' && cell.masked && cell.color !== '#1F1F24'
                     ? 0.45
                     : 1
                 }
-                stroke="#09090B"
+                stroke={resolveIsoStroke(cell)}
                 strokeWidth={0.8}
                 strokeLinejoin="round"
               />
@@ -363,13 +373,13 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
                   ptR(r + 1, c),
                   0.12
                 )}
-                fill={cell.color}
+                fill={resolveIsoFill(cell)}
                 fillOpacity={
                   stage === 'F2L' && cell.masked && cell.color !== '#1F1F24'
                     ? 0.45
                     : 1
                 }
-                stroke="#09090B"
+                stroke={resolveIsoStroke(cell)}
                 strokeWidth={0.8}
                 strokeLinejoin="round"
               />

@@ -43,23 +43,25 @@ export class ErrorBoundary extends React.Component<
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#09090B] p-6 text-zinc-100">
-          <div className="w-full max-w-md rounded-lg border border-[#222226] bg-[#111113] p-5">
-            <div className="flex items-center justify-between border-b border-[#222226] pb-3">
-              <h1 className="text-sm font-semibold text-[#FAFAFA]">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
+          <div className="w-full max-w-md rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-5 shadow-[var(--highlight-top)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <h1 className="text-sm font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
                 Excepción de ejecución
               </h1>
-              <span className="font-mono text-xs text-[#EF4444]">ERR_RUNTIME</span>
+              <span className="font-mono text-xs tabular-nums text-[var(--accent-pll)]">
+                ERR_RUNTIME
+              </span>
             </div>
 
-            <pre className="mt-3 overflow-x-auto rounded-md border border-[#222226] bg-[#09090B] p-3 font-mono text-xs text-[#EF4444]">
+            <pre className="mt-3 overflow-x-auto rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] p-3 font-mono text-xs text-[var(--accent-pll)]">
               {this.state.errorMessage}
             </pre>
 
             <button
               type="button"
               onClick={this.handleReset}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--text-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-dark)] shadow-[var(--highlight-top)] transition-colors duration-150 ease-out hover:bg-white/90"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reiniciar interfaz</span>

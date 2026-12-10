@@ -23,32 +23,32 @@ function getMoveColorClasses(move: string, isActive: boolean, isDone: boolean): 
   if (isActive) {
     return `${
       style.isWideOrRotation ? 'italic ' : ''
-    }bg-[#FAFAFA] text-[#09090B] font-bold ring-2 ring-[#FAFAFA]/40 rounded px-1.5 py-0.5`;
+    }rounded-md bg-[#FAFAFA] px-1.5 py-0.5 font-semibold text-[#09090B]`;
   }
 
   let colorClass = 'text-[#FAFAFA]';
   if (style.isDouble) {
-    colorClass = 'text-sky-400 font-semibold';
+    colorClass = 'text-[#7DD3FC] font-medium';
   } else if (style.isPrime) {
-    colorClass = 'text-amber-300 font-medium';
+    colorClass = 'text-[#E2CFA0] font-medium';
   }
 
   if (isDone) {
-    colorClass = 'text-[#10B981]';
+    colorClass = 'text-[#34D399]';
   }
 
   if (style.isWideOrRotation) {
-    return `italic rounded border border-zinc-700/70 bg-zinc-800/80 px-1 py-0.2 ${colorClass}`;
+    return `italic ${colorClass}`;
   }
 
-  return `px-0.5 ${colorClass}`;
+  return colorClass;
 }
 
 /**
- * Renderiza notación WCA en font-mono tabular-nums con:
- * 1) Chunking cognitivo (agrupación de triggers con borde inferior sutil)
- * 2) Codificación semántica por tipo de giro (Normal #FAFAFA, Prima ámbar, Doble 180° cian, Wide/Rotación cursiva en pill)
- * 3) Karaoke / Step Highlight sincronizado con el visor 3D y auto-scroll horizontal en móvil
+ * Renderiza notación WCA en font-mono tabular-nums con alta legibilidad móvil:
+ * 1) En modo compact (tarjetas): hoja limpia tipo alg-sheet con paréntesis sutiles sin cajas pesadas
+ * 2) En modo interactivo (Visor 3D): tokens táctiles amplios con Karaoke y auto-scroll horizontal
+ * 3) Codificación semántica contenida por tipo de giro
  */
 export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
   alg,
@@ -108,16 +108,16 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
             onMoveClick(globalIndex);
           }}
           aria-label={`Ir al paso ${globalIndex + 1}: ${move}`}
-          className={`inline-flex shrink-0 items-center justify-center rounded font-mono transition-all ${
+          className={`inline-flex shrink-0 items-center justify-center rounded-lg font-mono tabular-nums transition-colors duration-150 ${
             compact
-              ? 'min-h-[1.5rem] text-xs'
-              : 'min-h-[2.125rem] min-w-[1.85rem] px-1.5 text-sm lg:min-h-[1.85rem] lg:text-xs'
+              ? 'min-h-[1.75rem] px-1 text-[13px]'
+              : 'min-h-[2.25rem] min-w-[2.1rem] px-2 text-[15px] lg:min-h-[1.9rem] lg:min-w-[1.85rem] lg:px-1.5 lg:text-xs'
           } ${
             isActive
-              ? 'border border-[#FAFAFA] bg-[#FAFAFA] font-bold text-[#09090B] ring-2 ring-[#FAFAFA]/30'
+              ? 'bg-[#FAFAFA] font-semibold text-[#09090B]'
               : isDone
-              ? 'border border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]'
-              : 'border border-transparent hover:border-zinc-700 hover:bg-zinc-800/60'
+              ? 'bg-[#10B981]/10 text-[#34D399]'
+              : 'hover:bg-white/[0.06] active:bg-white/[0.1]'
           }`}
         >
           <span
@@ -141,7 +141,7 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
         ref={(el) => {
           tokenRefs.current[globalIndex] = el;
         }}
-        className={`inline-flex shrink-0 items-center transition-colors ${tokenClasses}`}
+        className={`inline-flex shrink-0 items-center tabular-nums transition-colors duration-150 ${tokenClasses}`}
       >
         {move}
       </span>
@@ -152,10 +152,10 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
     <div
       ref={containerRef}
       translate="no"
-      className={`font-mono tabular-nums leading-relaxed ${
+      className={`font-mono tracking-wide tabular-nums leading-relaxed ${
         autoScroll
           ? 'no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto scroll-smooth py-0.5 lg:flex-wrap lg:overflow-visible'
-          : 'flex flex-wrap items-center gap-1'
+          : 'flex flex-wrap items-center gap-x-1.5 gap-y-1'
       }`}
     >
       {segments.map((seg, idx) => {
@@ -164,23 +164,33 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
           const isTriggerActive =
             activeMoveIndex >= seg.startIndex && activeMoveIndex <= triggerEnd;
 
+          if (compact && !onMoveClick) {
+            return (
+              <span
+                key={idx}
+                title={`Trigger: ${seg.triggerName}`}
+                className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1 text-[13px] sm:text-sm"
+              >
+                <span className="select-none text-zinc-500">(</span>
+                {seg.moves.map((m, mIdx) =>
+                  renderMoveToken(m, seg.startIndex + mIdx)
+                )}
+                <span className="select-none text-zinc-500">)</span>
+              </span>
+            );
+          }
+
           return (
             <span
               key={idx}
               title={`Trigger: ${seg.triggerName}`}
-              className={`inline-flex shrink-0 items-center gap-0.5 rounded-t border border-b-2 px-1.5 py-0.5 transition-colors ${
-                isTriggerActive
-                  ? 'border-[#38BDF8]/50 border-b-[#38BDF8] bg-[#181820]'
-                  : 'border-[#27272D] border-b-zinc-500/80 bg-[#16161B]'
-              } ${compact ? 'text-xs' : 'text-xs sm:text-[13px]'}`}
+              className={`inline-flex shrink-0 items-center gap-0.5 rounded-lg px-1.5 py-0.5 transition-colors duration-150 ${
+                isTriggerActive ? 'bg-white/[0.09]' : 'bg-white/[0.045]'
+              } ${compact ? 'text-[13px] sm:text-sm' : 'text-[15px] lg:text-xs'}`}
             >
-              <span className="select-none text-zinc-500">(</span>
-              <span className="inline-flex items-center gap-0.5">
-                {seg.moves.map((m, mIdx) =>
-                  renderMoveToken(m, seg.startIndex + mIdx)
-                )}
-              </span>
-              <span className="select-none text-zinc-500">)</span>
+              {seg.moves.map((m, mIdx) =>
+                renderMoveToken(m, seg.startIndex + mIdx)
+              )}
             </span>
           );
         }
@@ -188,9 +198,9 @@ export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(({
         return (
           <span
             key={idx}
-            className={`inline-flex shrink-0 items-center gap-1 ${
-              autoScroll ? 'flex-nowrap' : 'flex-wrap'
-            } ${compact ? 'text-xs' : 'text-xs sm:text-[13px]'}`}
+            className={`inline-flex items-center gap-x-1.5 gap-y-1 ${
+              autoScroll ? 'shrink-0 flex-nowrap' : 'min-w-0 max-w-full flex-wrap'
+            } ${compact ? 'text-[13px] sm:text-sm' : 'text-[15px] lg:text-xs'}`}
           >
             {seg.moves.map((m, mIdx) =>
               renderMoveToken(m, seg.startIndex + mIdx)

@@ -76,61 +76,47 @@ const STAGE_META: Record<
     name: 'Guía Cuby 3×3',
     description:
       '7 pasos desde cero con notación WCA y capítulos directos al tutorial de Cuby.',
-    dotColor: 'bg-[#38BDF8]',
-    codeColor: 'text-[#38BDF8]',
+    dotColor: 'bg-[var(--accent-principiante)]',
+    codeColor: 'text-[var(--accent-principiante)]',
     twoLookLabel: 'Base',
   },
   Reducido: {
     name: 'Guía JS cuber',
     description:
       '7 OLL + 2 consejos de cruz + 8 PLL con notación WCA y marcas de tiempo.',
-    dotColor: 'bg-[#10B981]',
-    codeColor: 'text-[#10B981]',
+    dotColor: 'bg-[var(--accent-reducido)]',
+    codeColor: 'text-[var(--accent-reducido)]',
     twoLookLabel: 'Base',
   },
   Cross: {
     name: 'Cruz Eficiente',
     description: 'Las 4 aristas de la base en 8 movimientos o menos.',
-    dotColor: 'bg-[#F4F4F5]',
-    codeColor: 'text-[#F4F4F5]',
+    dotColor: 'bg-[var(--accent-cross)]',
+    codeColor: 'text-[var(--accent-cross)]',
     twoLookLabel: 'Básicos',
   },
   F2L: {
     name: 'First Two Layers',
     description: 'Empareja esquina y arista e insértalas juntas en cada ranura.',
-    dotColor: 'bg-[#3B82F6]',
-    codeColor: 'text-[#3B82F6]',
+    dotColor: 'bg-[var(--accent-f2l)]',
+    codeColor: 'text-[var(--accent-f2l)]',
     twoLookLabel: 'Esenciales',
   },
   OLL: {
     name: 'Orientation of Last Layer',
     description: 'Orienta toda la cara superior amarilla en 1 o 2 pasos.',
-    dotColor: 'bg-[#EAB308]',
-    codeColor: 'text-[#EAB308]',
+    dotColor: 'bg-[var(--accent-oll)]',
+    codeColor: 'text-[var(--accent-oll)]',
     twoLookLabel: '2-Look OLL',
   },
   PLL: {
     name: 'Permutation of Last Layer',
     description: 'Permuta las piezas de la capa superior para terminar el cubo.',
-    dotColor: 'bg-[#EF4444]',
-    codeColor: 'text-[#EF4444]',
+    dotColor: 'bg-[var(--accent-pll)]',
+    codeColor: 'text-[var(--accent-pll)]',
     twoLookLabel: '2-Look PLL',
   },
 };
-
-function getSectionBadgeClass(badge?: string): string {
-  if (!badge) return 'border-zinc-700 bg-zinc-900 text-zinc-300';
-  if (badge.includes('Capa')) {
-    return 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]';
-  }
-  if (badge === 'OLL' || badge === 'Consejos Cruz') {
-    return 'border-[#EAB308]/40 bg-[#EAB308]/10 text-[#EAB308]';
-  }
-  if (badge.startsWith('PLL')) {
-    return 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#EF4444]';
-  }
-  return 'border-zinc-700 bg-zinc-900 text-zinc-300';
-}
 
 function loadInitialViewMode(): CatalogViewMode {
   try {
@@ -191,12 +177,8 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
         : 'bottom';
 
     const tileBorderClass = isSelected
-      ? 'border-[#FAFAFA] bg-[#16161A]'
-      : mastery === 'mastered'
-      ? 'border-[#10B981]/45 bg-[#111113] hover:border-[#10B981]/75'
-      : mastery === 'practicing'
-      ? 'border-amber-500/45 bg-[#111113] hover:border-amber-500/75'
-      : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
+      ? 'border-white/80 bg-[#18181D]'
+      : 'border-white/[0.07] bg-[#111114] hover:border-white/[0.12] hover:bg-[#17171B]';
 
     return (
       <li ref={setItemRef}>
@@ -204,24 +186,24 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
           type="button"
           onClick={() => onSelect(item)}
           aria-pressed={isSelected}
-          className={`flex w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors active:bg-[#1C1C21] ${tileBorderClass}`}
+          className={`flex w-full flex-col gap-2 rounded-xl border p-2.5 text-left transition-colors duration-150 active:bg-[#1C1C22] sm:p-3 ${tileBorderClass}`}
         >
-          {/* Meta superior fuera de los stickers */}
-          <div className="flex w-full items-center justify-between gap-1 px-0.5">
+          {/* Meta superior limpia */}
+          <div className="flex w-full items-center justify-between gap-1.5 px-0.5">
             <span
               translate="no"
-              className={`truncate font-mono text-[10px] font-semibold tabular-nums leading-none ${codeColor}`}
+              className={`truncate font-mono text-xs font-semibold tabular-nums leading-none ${codeColor}`}
             >
               {item.code}
             </span>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               {item.isIntuitive && (
-                <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1 font-mono text-[7.5px] font-semibold leading-[13px] text-[#38BDF8]">
-                  INTUITIVO
+                <span className="font-mono text-[10px] font-medium uppercase leading-none text-zinc-400">
+                  Intuitivo
                 </span>
               )}
               {item.twoLook && !isGuideStage && (
-                <span className="rounded bg-zinc-800 px-1 font-mono text-[8px] font-semibold leading-[14px] text-zinc-300">
+                <span className="font-mono text-[10px] font-medium leading-none text-zinc-400">
                   2L
                 </span>
               )}
@@ -231,14 +213,14 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
                     mastery === 'mastered' ? 'Dominado' : 'Practicando'
                   }
                   className={`h-2 w-2 rounded-full ${
-                    mastery === 'mastered' ? 'bg-[#10B981]' : 'bg-amber-400'
+                    mastery === 'mastered' ? 'bg-[#10B981]' : 'bg-[#F59E0B]'
                   }`}
                 />
               )}
             </div>
           </div>
 
-          {/* Diagrama 2D 100% visible */}
+          {/* Diagrama 2D centrado con espacio generoso */}
           <Cube2DPreview
             alg={displayAlg}
             stage={previewStage}
@@ -247,14 +229,14 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
             fluid
           />
 
-          {/* Nombre corto + HTM */}
-          <div className="flex w-full items-center justify-between gap-1 px-0.5">
-            <span className="truncate text-[10px] leading-tight text-zinc-400">
+          {/* Nombre legible + HTM */}
+          <div className="flex w-full items-center justify-between gap-1.5 px-0.5">
+            <span className="truncate text-xs leading-snug text-zinc-300">
               {item.name}
             </span>
             <span
               translate="no"
-              className="shrink-0 font-mono text-[9px] tabular-nums text-zinc-600"
+              className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500"
             >
               {moveCount}
             </span>
@@ -312,19 +294,15 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
         : 'bottom';
 
     const cardBorderClass = isSelected
-      ? 'border-[#FAFAFA] bg-[#16161A]'
-      : mastery === 'mastered'
-      ? 'border-[#10B981]/35 bg-[#111113] hover:border-[#10B981]/60 hover:bg-[#16161A]'
-      : mastery === 'practicing'
-      ? 'border-amber-500/35 bg-[#111113] hover:border-amber-500/60 hover:bg-[#16161A]'
-      : 'border-[#222226] bg-[#111113] hover:border-zinc-700 hover:bg-[#16161A]';
+      ? 'border-white/80 bg-[#18181D]'
+      : 'border-white/[0.07] bg-[#111114] hover:border-white/[0.12] hover:bg-[#17171B]';
 
-    const masteryBtnClass =
+    const masteryIconClass =
       mastery === 'mastered'
-        ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
+        ? 'text-[#10B981]'
         : mastery === 'practicing'
-        ? 'border-amber-500/50 bg-amber-500/15 text-amber-400'
-        : 'border-[#222226] bg-[#09090B] text-zinc-500 hover:border-zinc-700 hover:text-zinc-300';
+        ? 'text-[#F59E0B]'
+        : 'text-zinc-500 hover:text-[#FAFAFA]';
 
     const masteryLabel =
       mastery === 'mastered'
@@ -332,6 +310,18 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
         : mastery === 'practicing'
         ? 'Practicando'
         : 'Por aprender';
+
+    const metaParts: string[] = [];
+    if (item.isIntuitive) {
+      metaParts.push('Intuitivo');
+    } else if (item.sectionBadge) {
+      metaParts.push(item.sectionBadge);
+    } else if (item.twoLook) {
+      metaParts.push('2-Look');
+    }
+    if (altCount > 0) metaParts.push(`+${altCount} alt`);
+    if (isLeftyGlobal) metaParts.push('Zurdo');
+    metaParts.push(`${moveCount} HTM`);
 
     return (
       <li ref={setItemRef}>
@@ -346,7 +336,7 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
             }
           }}
           aria-pressed={isSelected}
-          className={`flex w-full cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-left transition-colors active:bg-[#1C1C21] sm:p-3 ${cardBorderClass}`}
+          className={`flex w-full cursor-pointer items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors duration-150 active:bg-[#1C1C22] sm:p-4 ${cardBorderClass}`}
         >
           <Cube2DPreview
             alg={displayAlg}
@@ -356,79 +346,56 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span
-                  translate="no"
-                  className={`font-mono text-[11px] font-semibold tabular-nums ${codeColor}`}
-                >
-                  {item.code}
-                </span>
-
-                {item.sectionBadge ? (
+            {/* Fila superior despejada: código + texto meta con puntos + 2 botones de 36px */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 pt-0.5">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
                   <span
-                    className={`rounded border px-1.5 font-mono text-[9px] font-medium leading-4 ${getSectionBadgeClass(
-                      item.sectionBadge
-                    )}`}
+                    translate="no"
+                    className={`shrink-0 text-xs font-semibold ${codeColor}`}
                   >
-                    {item.sectionBadge}
+                    {item.code}
                   </span>
-                ) : (
-                  item.twoLook && (
-                    <span className="rounded border border-zinc-700 bg-zinc-900 px-1 font-mono text-[9px] font-medium leading-4 text-zinc-300">
-                      2-LOOK
+                  {metaParts.map((part, idx) => (
+                    <span
+                      key={part}
+                      className="whitespace-nowrap text-[11px] text-zinc-400"
+                    >
+                      {idx > 0 ? '· ' : ''}
+                      {part}
                     </span>
-                  )
-                )}
+                  ))}
+                  {item.videoTimestamp && item.videoUrl && (
+                    <a
+                      href={item.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      title={`Ver en YouTube (${item.videoTimestamp})`}
+                      className="shrink-0 whitespace-nowrap text-[11px] text-zinc-400 transition-colors hover:text-[#FAFAFA]"
+                    >
+                      · ▶ {item.videoTimestamp}
+                    </a>
+                  )}
+                </div>
 
-                {item.isIntuitive && (
-                  <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1 font-mono text-[9px] font-medium leading-4 text-[#38BDF8]">
-                    INTUITIVO
-                  </span>
-                )}
-
-                {altCount > 0 && (
-                  <span className="rounded border border-zinc-800 bg-[#09090B] px-1 font-mono text-[9px] leading-4 text-zinc-400">
-                    +{altCount} ALT
-                  </span>
-                )}
-
-                {isLeftyGlobal && (
-                  <span className="rounded border border-[#3B82F6]/40 px-1 font-mono text-[9px] font-medium leading-4 text-[#3B82F6]">
-                    ZURDO
-                  </span>
-                )}
+                <h3 className="mt-1 truncate text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[#FAFAFA]">
+                  {item.name}
+                </h3>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                {item.videoTimestamp && item.videoUrl && (
-                  <a
-                    href={item.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    title={`Ver en YouTube (${item.videoTimestamp})`}
-                    className={`inline-flex h-7 items-center gap-0.5 rounded border border-[#222226] bg-[#09090B] px-1.5 font-mono text-[10px] tabular-nums text-zinc-400 transition-colors ${
-                      item.stage === 'Principiante'
-                        ? 'hover:border-[#38BDF8]/50 hover:text-[#38BDF8]'
-                        : 'hover:border-[#10B981]/50 hover:text-[#10B981]'
-                    }`}
-                  >
-                    <span>▶ {item.videoTimestamp}</span>
-                  </a>
-                )}
-
+              <div className="flex shrink-0 items-center gap-0.5">
                 <button
                   type="button"
                   onClick={(e) => onQuickCopy(e, item.id, displayAlg)}
                   aria-label={`Copiar algoritmo de ${item.name}`}
                   title="Copiar algoritmo"
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#FAFAFA] active:bg-white/[0.1]"
                 >
                   {isCopied ? (
-                    <Check className="h-3.5 w-3.5 text-[#10B981]" />
+                    <Check className="h-4 w-4 text-[#10B981]" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-4 w-4" />
                   )}
                 </button>
 
@@ -440,36 +407,20 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
                   }}
                   aria-label={`${item.name}: ${masteryLabel}. Toca para cambiar estado`}
                   title={`Estado: ${masteryLabel} · Toca para cambiar`}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${masteryBtnClass}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.1] ${masteryIconClass}`}
                 >
                   {mastery === 'mastered' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <CheckCircle2 className="h-[18px] w-[18px]" />
                   ) : mastery === 'practicing' ? (
-                    <Flame className="h-3.5 w-3.5" />
+                    <Flame className="h-[18px] w-[18px]" />
                   ) : (
-                    <Circle className="h-3.5 w-3.5" />
+                    <Circle className="h-[18px] w-[18px]" />
                   )}
                 </button>
               </div>
             </div>
 
-            <h3 className="mt-0.5 truncate text-sm font-semibold text-[#FAFAFA]">
-              {item.name}
-            </h3>
-
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-zinc-500">
-              <span className="truncate">
-                {item.guideNote ?? item.category}
-              </span>
-              <span
-                translate="no"
-                className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-600"
-              >
-                · {moveCount} HTM
-              </span>
-            </p>
-
-            <div className="mt-1.5">
+            <div className="mt-2.5">
               <AlgNotationBadges alg={displayAlg} compact />
             </div>
           </div>
@@ -707,27 +658,25 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
         url: PRINCIPIANTE_VIDEO_URL,
         buttonLabel: 'Video Cuby',
         chapters: PRINCIPIANTE_CHAPTERS,
-        accentTextClass: 'text-[#38BDF8]',
-        hoverBorderClass: 'hover:border-[#38BDF8]/50',
+        accentTextClass: 'text-[var(--accent-principiante)]',
       }
     : isReducido
     ? {
         url: CFOP_REDUCIDO_VIDEO_URL,
         buttonLabel: 'Video JS cuber',
         chapters: CFOP_REDUCIDO_CHAPTERS,
-        accentTextClass: 'text-[#10B981]',
-        hoverBorderClass: 'hover:border-[#10B981]/50',
+        accentTextClass: 'text-[var(--accent-reducido)]',
       }
     : null;
 
   return (
-    <div className="space-y-2.5 sm:space-y-3.5">
-      {/* Encabezado compacto de etapa + barra universal de dominio (2 segmentos) */}
-      <header className="space-y-1.5 px-0.5">
+    <div className="space-y-3.5 sm:space-y-4">
+      {/* Encabezado limpio + línea de progreso dual de 2px */}
+      <header className="space-y-2 px-0.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotColor}`} />
-            <h1 className="truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+            <h1 className="truncate text-lg font-semibold leading-tight tracking-[-0.02em] text-[#FAFAFA]">
               <span translate="no">
                 {isPrincipiante
                   ? 'Método Principiante'
@@ -735,39 +684,42 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                   ? 'CFOP Reducido'
                   : stage}
               </span>
-              <span className="ml-2 hidden font-normal text-zinc-500 sm:inline">
+              <span className="ml-2 hidden text-sm font-normal text-zinc-500 sm:inline">
                 {meta.name}
               </span>
             </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] tabular-nums">
+          <div className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums">
             {masteryCounts.practicing > 0 && (
-              <span className="text-amber-400" title="En práctica">
+              <span className="text-[#F59E0B]" title="En práctica">
                 {masteryCounts.practicing} práct.
               </span>
             )}
-            <span className="text-[#10B981]" title="Casos dominados">
-              {masteryCounts.mastered}/{stageCases.length}
+            <span className="text-zinc-400" title="Casos dominados">
+              <span className="font-semibold text-[#FAFAFA]">
+                {masteryCounts.mastered}
+              </span>
+              /{stageCases.length}
             </span>
           </div>
         </div>
 
-        {/* Barra de progreso dual: Dominados (esmeralda) + Practicando (ámbar) */}
+        {/* Barra de progreso dual de 2px */}
         <div
           role="progressbar"
           aria-label={`Progreso de ${stage}: ${masteryCounts.mastered} dominados, ${masteryCounts.practicing} practicando de ${stageCases.length}`}
           aria-valuenow={masteryCounts.mastered}
           aria-valuemin={0}
           aria-valuemax={stageCases.length}
-          className="flex h-1 w-full overflow-hidden rounded-full bg-zinc-900"
+          className="flex h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]"
         >
           <div
             className="h-full bg-[#10B981] transition-all duration-300"
             style={{ width: `${masteredPct}%` }}
           />
           <div
-            className="h-full bg-amber-400 transition-all duration-300"
+            className="h-full bg-[#F59E0B] transition-all duration-300"
             style={{ width: `${practicingPct}%` }}
           />
         </div>
@@ -775,17 +727,19 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
 
       {/* Panel compacto de capítulos de video para guías (Principiante / CFOP Reducido) */}
       {guideVideoConfig && (
-        <section className="space-y-2 rounded-lg border border-[#222226] bg-[#111113] p-2.5">
+        <section className="space-y-2.5 rounded-xl border border-white/[0.07] bg-[#111114] p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-xs text-zinc-400">{meta.description}</p>
+            <p className="truncate text-xs text-zinc-400">
+              {meta.description}
+            </p>
             <a
               href={guideVideoConfig.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 rounded border border-[#222226] bg-[#09090B] px-2 py-1 font-mono text-[10px] text-zinc-300 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA]"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#17171B] px-2.5 font-mono text-[11px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.14] hover:bg-[#1F1F25]"
             >
               <span>{guideVideoConfig.buttonLabel}</span>
-              <ExternalLink className="h-3 w-3 text-zinc-500" />
+              <ExternalLink className="h-3 w-3 text-zinc-400" />
             </a>
           </div>
 
@@ -796,7 +750,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                 href={chap.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-[#222226] bg-[#09090B] px-2 font-mono text-[11px] text-zinc-400 transition-colors hover:text-zinc-200 ${guideVideoConfig.hoverBorderClass}`}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.07] bg-[#17171B] px-2.5 font-mono text-[11px] tabular-nums text-zinc-300 transition-colors hover:border-white/[0.14] hover:text-[#FAFAFA]"
               >
                 <span className={guideVideoConfig.accentTextClass}>
                   ▶ {chap.timestamp}
@@ -810,7 +764,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
 
       {/* Consejos de Cross: colapsados por defecto */}
       {stage === 'Cross' && (
-        <section className="rounded-lg border border-[#222226] bg-[#111113]">
+        <section className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114]">
           <button
             type="button"
             onClick={() => {
@@ -818,26 +772,26 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               setShowCrossTips((prev) => !prev);
             }}
             aria-expanded={showCrossTips}
-            className="flex h-10 w-full items-center justify-between px-3 text-left"
+            className="flex h-11 w-full items-center justify-between px-3.5 text-left transition-colors hover:bg-[#17171B]"
           >
-            <span className="text-xs font-medium text-zinc-200 sm:text-sm">
+            <span className="text-xs font-medium text-[#FAFAFA] sm:text-sm">
               Consejos clave de inspección y cruz
             </span>
             <ChevronDown
-              className={`h-4 w-4 text-zinc-500 transition-transform ${
+              className={`h-4 w-4 text-zinc-400 transition-transform duration-150 ${
                 showCrossTips ? 'rotate-180' : ''
               }`}
             />
           </button>
 
           {showCrossTips && (
-            <ul className="grid gap-px border-t border-[#222226] bg-[#222226] sm:grid-cols-2">
+            <ul className="grid gap-px border-t border-white/[0.07] bg-white/[0.07] sm:grid-cols-2">
               {CROSS_TIPS.map((tip) => (
-                <li key={tip.title} className="bg-[#111113] px-3 py-2.5">
+                <li key={tip.title} className="bg-[#111114] px-3.5 py-3">
                   <p className="text-xs font-semibold text-[#FAFAFA]">
                     {tip.title}
                   </p>
-                  <p className="mt-0.5 text-xs leading-snug text-zinc-400">
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                     {tip.body}
                   </p>
                 </li>
@@ -847,15 +801,15 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
         </section>
       )}
 
-      {/* Barra Sticky ultra-compacta de 2 filas (~82px en móvil) y fijada a lg:top-0 dentro del panel desktop */}
-      <div className="top-header sticky z-20 -mx-4 space-y-1.5 border-b border-[#222226] bg-[#09090B]/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-lg sm:border sm:bg-[#111113]/95 sm:p-2.5 lg:top-0">
+      {/* Barra Sticky limpia de 2 filas (búsqueda h-10 + pills h-8) */}
+      <div className="top-header sticky z-20 -mx-4 space-y-2 border-b border-white/[0.07] bg-[#09090B]/95 px-4 py-2.5 backdrop-blur-xl sm:mx-0 sm:rounded-xl sm:border sm:bg-[#111114] sm:p-3 sm:backdrop-blur-none lg:top-0">
         {desktopStickySlot && (
           <div className="hidden lg:block">{desktopStickySlot}</div>
         )}
-        {/* Fila 1: Buscador + Filtros (con badge) + Vista Visual/Lista + Practicar */}
-        <div className="flex items-center gap-1.5">
+        {/* Fila 1: Buscador h-10 + Filtros (dot activo) + Vista + Practicar */}
+        <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               inputMode="search"
@@ -865,19 +819,11 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               spellCheck={false}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Buscar ${
-                isPrincipiante
-                  ? 'Paso 1, Cruz, Esquinas...'
-                  : isReducido
-                  ? 'Reducido...'
-                  : stage === 'OLL'
-                  ? 'OLL 21, Sune...'
-                  : stage === 'PLL'
-                  ? 'PLL T, Ga...'
-                  : `${stage}...`
-              }`}
+              placeholder="Buscar…"
               aria-label={`Buscar en ${stage}`}
-              className="h-9 w-full rounded-md border border-[#222226] bg-[#09090B] pr-8 pl-8 text-base text-zinc-100 placeholder-zinc-500 transition-colors focus:border-zinc-500 focus:outline-none sm:text-sm"
+              className={`h-10 w-full rounded-xl border border-white/[0.08] bg-[#141418] pl-9 text-base text-[#FAFAFA] placeholder:text-zinc-500 transition-colors focus:border-white/40 focus:outline-none sm:text-sm ${
+                searchQuery ? 'pr-9' : 'pr-3'
+              }`}
             />
             {searchQuery && (
               <button
@@ -887,9 +833,9 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                   setSearchQuery('');
                 }}
                 aria-label="Limpiar búsqueda"
-                className="absolute top-1/2 right-0.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-zinc-500 hover:text-zinc-200"
+                className="absolute top-1/2 right-1 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:text-[#FAFAFA]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -907,24 +853,21 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                 : 'Mostrar filtros de estado y rasgo'
             }
             title="Filtrar por estado de dominio y rasgo visual"
-            className={`relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 font-mono text-xs font-medium transition-colors ${
-              showFilters || activeFilterCount > 0
-                ? 'border-[#FAFAFA] bg-[#FAFAFA] font-semibold text-[#09090B]'
-                : 'border-[#222226] bg-[#09090B] text-zinc-300 hover:border-zinc-700 hover:text-[#FAFAFA]'
+            className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border font-mono text-xs font-medium transition-colors sm:w-auto sm:px-3 ${
+              showFilters
+                ? 'border-white/80 bg-[#FAFAFA] font-semibold text-[#09090B]'
+                : 'border-white/[0.08] bg-[#141418] text-zinc-300 hover:border-white/[0.15] hover:bg-[#1B1B21] hover:text-[#FAFAFA]'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Filtros</span>
             {activeFilterCount > 0 && (
               <span
-                className={`inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ${
-                  showFilters || activeFilterCount > 0
-                    ? 'bg-[#09090B] text-[#FAFAFA]'
-                    : 'bg-[#3B82F6] text-white'
+                aria-hidden="true"
+                className={`absolute top-1.5 right-1.5 h-2 w-2 rounded-full sm:static ${
+                  showFilters ? 'bg-[#09090B]' : 'bg-[#10B981]'
                 }`}
-              >
-                {activeFilterCount}
-              </span>
+              />
             )}
           </button>
 
@@ -941,7 +884,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                 ? 'Vista actual: Cuadrícula Visual 2D · Toca para Lista'
                 : 'Vista actual: Lista · Toca para Cuadrícula Visual 2D'
             }
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#222226] bg-[#09090B] text-zinc-300 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA] sm:w-auto sm:px-2.5"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#141418] text-zinc-300 transition-colors hover:border-white/[0.15] hover:bg-[#1B1B21] hover:text-[#FAFAFA] sm:w-auto sm:px-3"
           >
             {viewMode === 'visual' ? (
               <>
@@ -964,15 +907,15 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               onStartPractice(filteredCases, practiceLabel);
             }}
             title={`Entrenar ${filteredCases.length} casos filtrados (Active Recall)`}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-[#10B981]/50 bg-[#10B981]/15 px-2.5 font-mono text-xs font-semibold text-[#10B981] transition-colors hover:bg-[#10B981]/25 active:bg-[#10B981]/30 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#17171B] px-3 font-mono text-xs font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.2] hover:bg-[#1F1F25] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Brain className="h-3.5 w-3.5 shrink-0" />
+            <Brain className="h-4 w-4 shrink-0 text-[#10B981]" />
             <span>Practicar</span>
           </button>
         </div>
 
-        {/* Fila 2: Riel único horizontal con 2-Look rápido + Subcategorías oficiales */}
-        <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        {/* Fila 2: Riel horizontal con altura táctil h-8 */}
+        <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
           {twoLookCount > 0 && !isGuideStage && (
             <>
               <button
@@ -982,16 +925,16 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                   setScope((prev) => (prev === '2look' ? 'full' : '2look'));
                 }}
                 aria-pressed={scope === '2look'}
-                className={`inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 font-mono text-[11px] font-medium transition-colors ${
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 font-mono text-xs font-medium transition-colors ${
                   scope === '2look'
-                    ? 'border-[#FAFAFA] bg-[#FAFAFA] font-semibold text-[#09090B]'
-                    : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500'
+                    ? 'border-transparent bg-[#FAFAFA] font-semibold text-[#09090B]'
+                    : 'border-white/[0.1] bg-[#17171B] text-[#FAFAFA] hover:border-white/[0.18]'
                 }`}
               >
                 <span>{meta.twoLookLabel}</span>
                 <span
-                  className={`text-[10px] tabular-nums ${
-                    scope === '2look' ? 'text-zinc-800' : 'text-zinc-400'
+                  className={`text-[11px] tabular-nums ${
+                    scope === '2look' ? 'text-[#09090B]/60' : 'text-zinc-400'
                   }`}
                 >
                   {twoLookCount}
@@ -999,7 +942,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               </button>
               <span
                 aria-hidden="true"
-                className="mx-0.5 h-4 w-px shrink-0 bg-zinc-800"
+                className="mx-0.5 h-4 w-px shrink-0 bg-white/[0.08]"
               />
             </>
           )}
@@ -1015,16 +958,16 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                   triggerHaptic('selection');
                   setSelectedSubcategory(sub);
                 }}
-                className={`inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-xs font-medium transition-colors ${
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? 'border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B]'
-                    : 'border-[#222226] bg-[#09090B] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                    ? 'border-transparent bg-[#FAFAFA] font-semibold text-[#09090B]'
+                    : 'border-white/[0.07] bg-[#141418] text-zinc-400 hover:border-white/[0.14] hover:text-[#FAFAFA]'
                 }`}
               >
                 <span>{sub}</span>
                 <span
-                  className={`font-mono text-[10px] tabular-nums ${
-                    isActive ? 'text-zinc-800' : 'text-zinc-500'
+                  className={`font-mono text-[11px] tabular-nums ${
+                    isActive ? 'text-[#09090B]/60' : 'text-zinc-500'
                   }`}
                 >
                   {count}
@@ -1036,8 +979,8 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
 
         {/* Panel colapsable: Estado de dominio + Rasgos visuales */}
         {showFilters && (
-          <div className="space-y-1.5 border-t border-[#222226]/70 pt-1.5">
-            <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          <div className="space-y-2 border-t border-white/[0.07] pt-2.5">
+            <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
               <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                 ESTADO:
               </span>
@@ -1047,27 +990,28 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                     id: 'all',
                     label: 'Todos',
                     count: stageCases.length,
-                    activeClass: 'bg-zinc-200 text-[#09090B] font-semibold',
+                    activeClass: 'bg-[#FAFAFA] text-[#09090B] font-semibold',
                   },
                   {
                     id: 'unlearned',
                     label: 'Por aprender',
                     count: masteryCounts.unlearned,
-                    activeClass: 'bg-zinc-700 text-[#FAFAFA] font-semibold',
+                    activeClass:
+                      'bg-[#222229] text-[#FAFAFA] font-semibold border border-white/[0.15]',
                   },
                   {
                     id: 'practicing',
                     label: 'Practicando',
                     count: masteryCounts.practicing,
                     activeClass:
-                      'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/50 font-semibold',
+                      'bg-[#222229] text-[#F59E0B] font-semibold border border-white/[0.15]',
                   },
                   {
                     id: 'mastered',
                     label: 'Dominados',
                     count: masteryCounts.mastered,
                     activeClass:
-                      'bg-[#10B981]/20 text-[#10B981] ring-1 ring-[#10B981]/50 font-semibold',
+                      'bg-[#222229] text-[#10B981] font-semibold border border-white/[0.15]',
                   },
                 ] as const
               ).map((opt) => {
@@ -1080,10 +1024,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                       triggerHaptic('selection');
                       setMasteryFilter(opt.id);
                     }}
-                    className={`inline-flex h-6 shrink-0 items-center gap-1 rounded px-2 font-mono text-[11px] tabular-nums transition-colors ${
+                    className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2.5 font-mono text-xs tabular-nums transition-colors ${
                       isActive
                         ? opt.activeClass
-                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                        : 'text-zinc-400 hover:bg-[#17171B] hover:text-[#FAFAFA]'
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -1094,7 +1038,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
             </div>
 
             {availableTags.length > 0 && !isGuideStage && (
-              <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                   RASGO:
                 </span>
@@ -1104,10 +1048,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                     triggerHaptic('selection');
                     setSelectedTag('Todos');
                   }}
-                  className={`h-6 shrink-0 rounded px-2 font-mono text-[11px] transition-colors ${
+                  className={`h-7 shrink-0 rounded-lg px-2.5 font-mono text-xs transition-colors ${
                     selectedTag === 'Todos'
-                      ? 'bg-zinc-800 font-semibold text-[#FAFAFA]'
-                      : 'text-zinc-500 hover:text-zinc-300'
+                      ? 'bg-[#222229] font-semibold text-[#FAFAFA]'
+                      : 'text-zinc-400 hover:bg-[#17171B] hover:text-[#FAFAFA]'
                   }`}
                 >
                   Todos
@@ -1122,10 +1066,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
                         triggerHaptic('selection');
                         setSelectedTag(tag);
                       }}
-                      className={`h-6 shrink-0 rounded px-2 font-mono text-[11px] transition-colors ${
+                      className={`h-7 shrink-0 rounded-lg px-2.5 font-mono text-xs transition-colors ${
                         isActive
-                          ? 'bg-zinc-800 font-semibold text-[#FAFAFA]'
-                          : 'text-zinc-500 hover:text-zinc-300'
+                          ? 'bg-[#222229] font-semibold text-[#FAFAFA]'
+                          : 'text-zinc-400 hover:bg-[#17171B] hover:text-[#FAFAFA]'
                       }`}
                     >
                       {tag}
@@ -1138,10 +1082,10 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
         )}
       </div>
 
-      {/* Catálogo: Vacío / Cuadrícula Visual 2D / Lista Detallada */}
+      {/* Catálogo: Vacío / Cuadrícula Visual 2D (grid-cols-2 móvil) / Lista Detallada */}
       {filteredCases.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-[#222226] bg-[#111113] px-6 py-10 text-center">
-          <p className="text-sm text-zinc-300">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.07] bg-[#111114] px-6 py-10 text-center">
+          <p className="text-sm text-zinc-400">
             Sin resultados para el filtro actual
           </p>
           <button
@@ -1154,14 +1098,14 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               setSelectedTag('Todos');
               setSearchQuery('');
             }}
-            className="mt-3 h-9 rounded-md bg-[#FAFAFA] px-4 text-xs font-semibold text-[#09090B] hover:bg-zinc-200"
+            className="mt-3 h-10 rounded-xl bg-[#FAFAFA] px-4 text-xs font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
           >
             Ver todos los casos ({stageCases.length})
           </button>
         </div>
       ) : viewMode === 'visual' ? (
-        /* MODO CUADRÍCULA VISUAL 2D: 9–12 patrones escaneables en 1 pantalla móvil */
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+        /* MODO CUADRÍCULA VISUAL 2D: espacioso grid-cols-2 en móvil */
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
           {filteredCases.map((item) => (
             <CatalogVisualTile
               key={item.id}
@@ -1178,8 +1122,8 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
           ))}
         </ul>
       ) : (
-        /* MODO LISTA DETALLADA: algoritmo chunked + acciones 1-tap (Copiar y Dominio) */
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        /* MODO LISTA DETALLADA: diagramas 72px, metadatos limpios y alg legible */
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {filteredCases.map((item) => (
             <CatalogListCard
               key={item.id}

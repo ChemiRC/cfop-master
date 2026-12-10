@@ -312,17 +312,17 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`Entrenamiento Active Recall: ${stageLabel}`}
-      className="fixed inset-0 z-50 flex flex-col bg-[#09090B]/95 backdrop-blur-md sm:items-center sm:justify-center sm:p-4"
+      className="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4"
     >
-      <div className="pt-safe pb-safe-2 flex h-full w-full flex-col bg-[#09090B] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:overflow-hidden sm:rounded-2xl sm:border sm:border-[#222226] sm:bg-[#111113] sm:pt-0 sm:pb-0">
+      <div className="pt-safe pb-safe-2 flex h-full w-full flex-col bg-[#111114] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:overflow-hidden sm:rounded-2xl sm:border sm:border-white/[0.1] sm:shadow-2xl sm:pt-0 sm:pb-0">
         {/* Cabecera de sesión */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#222226] px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#10B981]">
                 Active Recall
               </span>
-              <span className="text-zinc-700">·</span>
+              <span className="text-white/20">·</span>
               <span className="truncate text-xs font-medium text-zinc-300">
                 {stageLabel}
               </span>
@@ -333,13 +333,15 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               </span>
               {accuracy !== null && (
                 <>
-                  <span className="text-zinc-700">·</span>
-                  <span className="text-[#10B981]">{accuracy}% aciertos</span>
+                  <span className="text-white/20">·</span>
+                  <span className="text-[#10B981]">
+                    {accuracy}% aciertos
+                  </span>
                 </>
               )}
               {isLeftyGlobal && (
-                <span className="rounded border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-1 text-[10px] text-[#3B82F6]">
-                  L↔R
+                <span className="font-mono text-[11px] text-zinc-300">
+                  · L↔R
                 </span>
               )}
             </div>
@@ -359,10 +361,10 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 }}
                 aria-pressed={randomAufEnabled}
                 title="Rotar aleatoriamente 0°/90°/180°/270° cada diagrama OLL/PLL para entrenar reconocimiento multi-ángulo"
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 font-mono text-[11px] font-medium transition-colors ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 font-mono text-[11px] font-medium transition-colors ${
                   randomAufEnabled
-                    ? 'border-[#FAFAFA] bg-[#FAFAFA] font-semibold text-[#09090B]'
-                    : 'border-[#222226] bg-[#09090B] text-zinc-400 hover:border-zinc-700 hover:text-[#FAFAFA]'
+                    ? 'border-transparent bg-[#FAFAFA] font-semibold text-[#09090B]'
+                    : 'border-white/[0.08] bg-[#17171B] text-zinc-400 hover:border-white/[0.15] hover:text-[#FAFAFA]'
                 }`}
               >
                 <RotateCw className="h-3.5 w-3.5 shrink-0" />
@@ -375,7 +377,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               onClick={handleShuffleDeck}
               title="Mezclar tarjetas"
               aria-label="Mezclar tarjetas"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#222226] bg-[#09090B] px-2.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#17171B] px-2.5 font-mono text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/[0.15] hover:text-[#FAFAFA]"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Mezclar</span>
@@ -387,15 +389,15 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 onClose();
               }}
               aria-label="Cerrar entrenador"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#222226] bg-[#09090B] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#17171B] text-zinc-300 transition-colors hover:border-white/[0.15] hover:text-[#FAFAFA]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Barra de progreso */}
-        <div className="h-1 w-full shrink-0 bg-zinc-900">
+        {/* Barra de progreso 2px */}
+        <div className="h-[2px] w-full shrink-0 bg-white/[0.07]">
           <div
             className="h-full bg-[#10B981] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
@@ -405,59 +407,57 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
         {/* Cuerpo principal */}
         {isComplete || !currentCase ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]">
-              <CheckCircle2 className="h-7 w-7" />
-            </div>
-            <h2 className="mt-4 text-lg font-semibold text-[#FAFAFA]">
+            <CheckCircle2 className="h-10 w-10 text-[#10B981]" />
+            <h2 className="mt-4 text-lg font-semibold leading-tight tracking-[-0.02em] text-[#FAFAFA]">
               Sesión completada
             </h2>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1.5 text-sm text-zinc-400">
               Practicaste {totalRated} {totalRated === 1 ? 'tarjeta' : 'tarjetas'} de{' '}
               {stageLabel}
             </p>
 
-            <div className="mt-5 grid w-full max-w-xs grid-cols-3 gap-2">
-              <div className="rounded-lg border border-[#222226] bg-[#111113] p-2.5 sm:bg-[#09090B]">
+            <div className="mt-6 grid w-full max-w-xs grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.07]">
+              <div className="bg-[#17171B] p-3">
                 <div className="font-mono text-lg font-semibold tabular-nums text-[#10B981]">
                   {knownCount}
                 </div>
-                <div className="font-mono text-[10px] uppercase text-zinc-500">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                   Dominados
                 </div>
               </div>
-              <div className="rounded-lg border border-[#222226] bg-[#111113] p-2.5 sm:bg-[#09090B]">
-                <div className="font-mono text-lg font-semibold tabular-nums text-amber-400">
+              <div className="bg-[#17171B] p-3">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#F59E0B]">
                   {reviewCount}
                 </div>
-                <div className="font-mono text-[10px] uppercase text-zinc-500">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                   A repasar
                 </div>
               </div>
-              <div className="rounded-lg border border-[#222226] bg-[#111113] p-2.5 sm:bg-[#09090B]">
+              <div className="bg-[#17171B] p-3">
                 <div className="font-mono text-lg font-semibold tabular-nums text-[#FAFAFA]">
                   {accuracy ?? 100}%
                 </div>
-                <div className="font-mono text-[10px] uppercase text-zinc-500">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                   Precisión
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
+            <div className="mt-6 flex w-full max-w-xs flex-col gap-2.5">
               {missedIds.size > 0 && (
                 <button
                   type="button"
                   onClick={handleRestartMissed}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 text-sm font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#17171B] px-4 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25]"
                 >
-                  <Flame className="h-4 w-4" />
+                  <Flame className="h-4 w-4 text-[#F59E0B]" />
                   <span>Repasar los que costaron ({missedIds.size})</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleShuffleDeck}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Otra ronda completa</span>
@@ -468,7 +468,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   triggerHaptic('light');
                   onClose();
                 }}
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-[#222226] bg-[#09090B] px-4 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-[#FAFAFA]"
+                className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-white/[0.07] bg-[#17171B] px-4 text-sm font-medium text-zinc-300 transition-colors hover:border-white/[0.14] hover:text-[#FAFAFA]"
               >
                 Volver al catálogo
               </button>
@@ -476,41 +476,41 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
           </div>
         ) : (
           <>
-            <div className="no-scrollbar flex flex-1 flex-col items-center overflow-y-auto px-4 py-4">
-              {/* Badges sin spoiler */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="rounded border border-[#222226] bg-[#111113] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 sm:bg-[#09090B]">
+            <div className="no-scrollbar flex flex-1 flex-col items-center overflow-y-auto px-4 py-5">
+              {/* Meta limpia sin spoiler */}
+              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-zinc-400">
+                <span className="uppercase tracking-wider text-zinc-300">
                   {currentCase.stage === 'Reducido' ||
                   currentCase.stage === 'Principiante'
                     ? currentCase.sectionBadge ?? currentCase.stage
                     : currentCase.stage}
                 </span>
                 {currentCase.isIntuitive && (
-                  <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
-                    INTUITIVO
-                  </span>
+                  <span className="text-[#38BDF8]">· Intuitivo</span>
                 )}
                 {currentCase.twoLook &&
                   currentCase.stage !== 'Principiante' &&
                   currentCase.stage !== 'Reducido' && (
-                    <span className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
-                      2-LOOK
-                    </span>
+                    <span>· 2-Look</span>
                   )}
                 {getMastery(currentCase.id) === 'practicing' && (
-                  <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
-                    Practicando
+                  <span className="inline-flex items-center gap-1.5 text-[#F59E0B]">
+                    <span>·</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                    <span>Practicando</span>
                   </span>
                 )}
                 {getMastery(currentCase.id) === 'mastered' && (
-                  <span className="rounded border border-[#10B981]/40 bg-[#10B981]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#10B981]">
-                    Dominado
+                  <span className="inline-flex items-center gap-1.5 text-[#10B981]">
+                    <span>·</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                    <span>Dominado</span>
                   </span>
                 )}
               </div>
 
               {/* Diagrama 2D grande con rotación Random AUF opcional */}
-              <div className="my-4">
+              <div className="my-5">
                 <div
                   className={`transition-transform duration-200 ${activeAufMeta.rotateClass}`}
                 >
@@ -524,12 +524,12 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                         ? 'top'
                         : 'bottom'
                     }
-                    className="h-44 w-44 p-2 sm:h-48 sm:w-48"
+                    className="h-44 w-44 rounded-2xl p-2.5 sm:h-48 sm:w-48"
                   />
                 </div>
               </div>
 
-              {/* Botones compactos de apoyo sin spoiler: Setup (Inverso) y Pista */}
+              {/* Botones táctiles de apoyo sin spoiler: Setup (Inverso) y Pista */}
               <div className="flex w-full max-w-md items-center justify-center gap-2">
                 <button
                   type="button"
@@ -538,15 +538,15 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     setShowSetup((prev) => !prev);
                   }}
                   aria-expanded={showSetup}
-                  className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 font-mono text-xs transition-colors ${
+                  className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 font-mono text-xs font-medium transition-colors ${
                     showSetup
-                      ? 'border-zinc-500 bg-zinc-800 text-[#FAFAFA]'
-                      : 'border-[#222226] bg-[#111113] text-zinc-300 hover:border-zinc-700 sm:bg-[#09090B]'
+                      ? 'border-white/75 bg-[#1D1D24] text-[#FAFAFA]'
+                      : 'border-white/[0.08] bg-[#17171B] text-zinc-300 hover:border-white/[0.15] hover:text-[#FAFAFA]'
                   }`}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Setup (Inverso)</span>
-                  <kbd className="hidden rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-[9px] text-zinc-400 lg:inline">
+                  <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 lg:inline">
                     S
                   </kbd>
                 </button>
@@ -559,15 +559,15 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       setShowHint((prev) => !prev);
                     }}
                     aria-expanded={showHint}
-                    className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 font-mono text-xs transition-colors ${
+                    className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 font-mono text-xs font-medium transition-colors ${
                       showHint
-                        ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
-                        : 'border-[#222226] bg-[#111113] text-zinc-300 hover:border-zinc-700 sm:bg-[#09090B]'
+                        ? 'border-white/75 bg-[#1D1D24] text-[#FAFAFA]'
+                        : 'border-white/[0.08] bg-[#17171B] text-zinc-300 hover:border-white/[0.15] hover:text-[#FAFAFA]'
                     }`}
                   >
                     <Lightbulb className="h-3.5 w-3.5" />
                     <span>Pista</span>
-                    <kbd className="hidden rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-[9px] text-zinc-400 lg:inline">
+                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 lg:inline">
                       H
                     </kbd>
                   </button>
@@ -576,14 +576,14 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
               {/* Bloque Setup (Inverso) */}
               {showSetup && (
-                <div className="mt-2.5 flex w-full max-w-md items-center justify-between gap-2 rounded-lg border border-[#222226] bg-[#111113] px-3 py-2 sm:bg-[#09090B]">
+                <div className="mt-3 flex w-full max-w-md items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#17171B] px-3.5 py-3">
                   <div className="min-w-0">
                     <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                       Armar caso desde cubo resuelto
                     </div>
                     <p
                       translate="no"
-                      className="mt-0.5 break-words font-mono text-xs tabular-nums text-zinc-200"
+                      className="mt-1 break-words font-mono text-sm tracking-wide tabular-nums text-[#FAFAFA]"
                     >
                       {setupAlg}
                     </p>
@@ -592,12 +592,12 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     type="button"
                     onClick={() => handleCopy(setupAlg, 'setup')}
                     aria-label="Copiar setup inverso"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-400 hover:text-[#FAFAFA]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-[#FAFAFA]"
                   >
                     {copiedKey === 'setup' ? (
-                      <Check className="h-3.5 w-3.5 text-[#10B981]" />
+                      <Check className="h-4 w-4 text-[#10B981]" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" />
                     )}
                   </button>
                 </div>
@@ -605,14 +605,16 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
               {/* Bloque Pista (sin revelar el algoritmo) */}
               {showHint && !isRevealed && (
-                <div className="mt-2.5 w-full max-w-md rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-left">
+                <div className="mt-3 w-full max-w-md rounded-xl border border-white/[0.07] bg-[#17171B] px-3.5 py-3 text-left">
                   {currentCase.auf && (
-                    <p className="font-mono text-[11px] text-amber-300">
-                      <span className="text-zinc-500">AUF: </span>
+                    <p className="font-mono text-xs text-[#E2CFA0]">
+                      <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                        AUF:{' '}
+                      </span>
                       {currentCase.auf}
                     </p>
                   )}
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-300">
                     {currentCase.recognition}
                   </p>
                 </div>
@@ -620,16 +622,16 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
               {/* Respuesta revelada */}
               {isRevealed ? (
-                <div className="mt-3 w-full max-w-md space-y-2.5 rounded-xl border border-[#222226] bg-[#111113] p-3 text-left sm:bg-[#09090B]">
+                <div className="mt-3.5 w-full max-w-md space-y-3 rounded-xl border border-white/[0.08] bg-[#17171B] p-4 text-left">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span
                         translate="no"
-                        className="font-mono text-[11px] font-semibold text-[#10B981]"
+                        className="font-mono text-xs font-semibold tabular-nums text-[#10B981]"
                       >
                         {currentCase.code}
                       </span>
-                      <h3 className="truncate text-sm font-semibold text-[#FAFAFA]">
+                      <h3 className="truncate text-[15px] font-semibold leading-snug text-[#FAFAFA]">
                         {currentCase.name}
                       </h3>
                     </div>
@@ -638,12 +640,12 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                         type="button"
                         onClick={() => handleCopy(displayAlg, 'alg')}
                         aria-label="Copiar algoritmo"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-[#222226] bg-[#09090B] text-zinc-400 hover:text-[#FAFAFA]"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-[#FAFAFA]"
                       >
                         {copiedKey === 'alg' ? (
-                          <Check className="h-3.5 w-3.5 text-[#10B981]" />
+                          <Check className="h-4 w-4 text-[#10B981]" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4" />
                         )}
                       </button>
                       <button
@@ -652,50 +654,58 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                           triggerHaptic('selection');
                           onOpenIn3D(currentCase);
                         }}
-                        className="inline-flex h-8 items-center gap-1 rounded-md bg-[#FAFAFA] px-2.5 font-mono text-[11px] font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FAFAFA] px-3 font-mono text-xs font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
                       >
-                        <Play className="h-3 w-3 fill-current" />
+                        <Play className="h-3.5 w-3.5 fill-current" />
                         <span>Abrir en 3D</span>
                       </button>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-[#222226] bg-[#09090B] p-2.5 sm:bg-[#111113]">
-                    <AlgNotationBadges alg={displayAlg} />
+                  <div className="border-t border-white/[0.07] pt-3">
+                    <AlgNotationBadges alg={displayAlg} compact />
                   </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-400">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[0.07] pt-3 font-mono text-xs text-zinc-400">
                     {applyAufToCard && (
                       <span>
-                        <span className="text-zinc-600">ÁNGULO: </span>
-                        <span className="text-sky-400">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                          ÁNGULO:{' '}
+                        </span>
+                        <span className="text-[#7DD3FC]">
                           {activeAufMeta.revealedLabel}
                         </span>
                       </span>
                     )}
                     {currentCase.grip && (
                       <span>
-                        <span className="text-zinc-600">AGARRE: </span>
-                        <span className="text-zinc-200">{currentCase.grip}</span>
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                          AGARRE:{' '}
+                        </span>
+                        <span className="text-zinc-200">
+                          {currentCase.grip}
+                        </span>
                       </span>
                     )}
                     {currentCase.auf && (
                       <span>
-                        <span className="text-zinc-600">AUF: </span>
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                          AUF:{' '}
+                        </span>
                         <span className="text-zinc-200">{currentCase.auf}</span>
                       </span>
                     )}
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 max-w-xs text-center text-xs text-zinc-500">
+                <p className="mt-4 max-w-xs text-center text-xs leading-relaxed text-zinc-500">
                   Reconoce el patrón, ejecútalo en tu cubo físico y revela para verificar.
                 </p>
               )}
             </div>
 
-            {/* Zona de pulgar fija en la parte inferior */}
-            <div className="shrink-0 border-t border-[#222226] bg-[#09090B] px-4 py-3 sm:bg-[#111113]">
+            {/* Zona de pulgar fija en la parte inferior (h-12) */}
+            <div className="shrink-0 border-t border-white/[0.07] bg-[#111114] px-4 py-3.5">
               {!isRevealed ? (
                 <button
                   type="button"
@@ -707,31 +717,31 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 >
                   <Eye className="h-4 w-4" />
                   <span>Mostrar algoritmo</span>
-                  <kbd className="hidden rounded border border-zinc-400/50 bg-zinc-900/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-700 lg:inline">
+                  <kbd className="hidden rounded border border-black/15 bg-black/5 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-[#09090B]/70 lg:inline">
                     Espacio
                   </kbd>
                 </button>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={handleGradeReview}
-                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 text-sm font-semibold text-amber-300 transition-colors active:bg-amber-500/25"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#17171B] px-3 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25] active:bg-[#25252D]"
                   >
-                    <Flame className="h-4 w-4" />
+                    <Flame className="h-4 w-4 text-[#F59E0B]" />
                     <span>Repasar</span>
-                    <kbd className="hidden rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-200 lg:inline">
+                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 lg:inline">
                       1 / ←
                     </kbd>
                   </button>
                   <button
                     type="button"
                     onClick={handleGradeKnown}
-                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#10B981]/50 bg-[#10B981]/15 px-3 text-sm font-semibold text-[#10B981] transition-colors active:bg-[#10B981]/25"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#17171B] px-3 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25] active:bg-[#25252D]"
                   >
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
                     <span>¡Lo domino!</span>
-                    <kbd className="hidden rounded border border-[#10B981]/40 bg-[#10B981]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#10B981] lg:inline">
+                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 lg:inline">
                       2 / →
                     </kbd>
                   </button>
