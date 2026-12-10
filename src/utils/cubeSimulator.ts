@@ -354,17 +354,20 @@ function getStickerColorForStage(
   sticker: StickerState,
   stage: VisualStage,
   frame: HorizontalFrame,
-  topFace: TopFaceColor
+  topFace: TopFaceColor,
+  layerAnchor: 'bottom' | 'top'
 ): StickerCell {
   const palette = FACE_COLORS_BY_TOP[topFace];
   const dimPalette = DIM_FACE_COLORS_BY_TOP[topFace];
   const topPrimaryColor = palette.U;
 
-  const { homePos } = cubie;
+  const { homePos, pos } = cubie;
   const isUPiece = homePos.y === 1;
   const isCrossPiece =
-    homePos.y === -1 && (homePos.x === 0 || homePos.z === 0);
-  const isF2LPiece = homePos.y <= 0;
+    layerAnchor === 'top'
+      ? homePos.y === 1 && (homePos.x === 0 || homePos.z === 0)
+      : homePos.y === -1 && (homePos.x === 0 || homePos.z === 0);
+  const isF2LPiece = layerAnchor === 'top' ? homePos.y >= 0 : homePos.y <= 0;
 
   if (stage === 'OLL') {
     if (isUPiece) {
@@ -408,14 +411,16 @@ function getStickerColorForStage(
 
   if (stage === 'F2L') {
     if (isF2LPiece) {
-      const isTargetFRPair =
-        homePos.x === frame.frHomeX &&
-        homePos.z === frame.frHomeZ &&
-        homePos.y <= 0;
+      const isHighlighted =
+        layerAnchor === 'top'
+          ? pos.x !== homePos.x || pos.y !== homePos.y || pos.z !== homePos.z
+          : homePos.x === frame.frHomeX &&
+            homePos.z === frame.frHomeZ &&
+            homePos.y <= 0;
       return {
         face: sticker.homeFace,
         color: palette[sticker.homeFace],
-        masked: !isTargetFRPair,
+        masked: !isHighlighted,
       };
     }
     return { face: sticker.homeFace, color: IGNORED_COLOR, masked: true };
@@ -543,9 +548,10 @@ const preStateCache = new Map<string, SimulatedCaseView>();
 export function simulateCasePreState(
   alg: string,
   stage: VisualStage,
-  topFace: TopFaceColor = 'yellow'
+  topFace: TopFaceColor = 'yellow',
+  layerAnchor: 'bottom' | 'top' = 'bottom'
 ): SimulatedCaseView {
-  const cacheKey = `${stage}|${topFace}|${alg}`;
+  const cacheKey = `${stage}|${topFace}|${layerAnchor}|${alg}`;
   const cached = preStateCache.get(cacheKey);
   if (cached) return cached;
 
@@ -577,7 +583,14 @@ export function simulateCasePreState(
       (s) => s.normal.x === nx && s.normal.y === ny && s.normal.z === nz
     );
     if (!st) return fallbackCell;
-    return getStickerColorForStage(cubie, st, stage, frame, topFace);
+    return getStickerColorForStage(
+      cubie,
+      st,
+      stage,
+      frame,
+      topFace,
+      layerAnchor
+    );
   };
 
   const topGrid: StickerCell[][] = [-1, 0, 1].map((z) =>

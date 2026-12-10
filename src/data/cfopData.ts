@@ -5,11 +5,24 @@ import {
   CFOP_REDUCIDO_SUBCATEGORIES,
   CFOP_REDUCIDO_VIDEO_URL,
 } from './cfopReducidoData';
+import {
+  PRINCIPIANTE_CASES,
+  PRINCIPIANTE_CHAPTERS,
+  PRINCIPIANTE_SUBCATEGORIES,
+  PRINCIPIANTE_VIDEO_URL,
+} from './principianteData';
 import { F2L_CASES, F2L_SUBCATEGORIES } from './f2lData';
 import { OLL_CASES, OLL_SUBCATEGORIES } from './ollData';
 import { PLL_CASES, PLL_SUBCATEGORIES } from './pllData';
 
-export { CFOP_REDUCIDO_CHAPTERS, CFOP_REDUCIDO_VIDEO_URL };
+export {
+  CFOP_REDUCIDO_CHAPTERS,
+  CFOP_REDUCIDO_VIDEO_URL,
+  PRINCIPIANTE_CASES,
+  PRINCIPIANTE_CHAPTERS,
+  PRINCIPIANTE_SUBCATEGORIES,
+  PRINCIPIANTE_VIDEO_URL,
+};
 
 export interface NotationRuleCard {
   symbol: string;
@@ -670,6 +683,7 @@ export const CROSS_CASES: CfopCase[] = [
 ];
 
 export const CFOP_SUBCATEGORIES: Record<LearningStage, string[]> = {
+  Principiante: PRINCIPIANTE_SUBCATEGORIES,
   Reducido: CFOP_REDUCIDO_SUBCATEGORIES,
   Cross: [
     'Todos',
@@ -683,6 +697,7 @@ export const CFOP_SUBCATEGORIES: Record<LearningStage, string[]> = {
 };
 
 export const CASES_BY_STAGE: Record<LearningStage, CfopCase[]> = {
+  Principiante: PRINCIPIANTE_CASES,
   Reducido: CFOP_REDUCIDO_CASES,
   Cross: CROSS_CASES,
   F2L: F2L_CASES,
@@ -691,6 +706,7 @@ export const CASES_BY_STAGE: Record<LearningStage, CfopCase[]> = {
 };
 
 export const CFOP_CASES: CfopCase[] = [
+  ...PRINCIPIANTE_CASES,
   ...CFOP_REDUCIDO_CASES,
   ...CROSS_CASES,
   ...F2L_CASES,

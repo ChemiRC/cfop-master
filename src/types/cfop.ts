@@ -1,10 +1,12 @@
-export type MainSection = 'Reducido' | 'CFOP' | 'Notation' | 'Timer';
+export type MainSection = 'Aprender' | 'CFOP' | 'Notation' | 'Timer';
+
+export type GuideSubStage = 'Principiante' | 'Reducido';
 
 export type CfopSubStage = 'Cross' | 'F2L' | 'OLL' | 'PLL';
 
-export type CfopStage = 'Notation' | 'Reducido' | CfopSubStage | 'Timer';
+export type LearningStage = GuideSubStage | CfopSubStage;
 
-export type LearningStage = Exclude<CfopStage, 'Notation' | 'Timer'>;
+export type CfopStage = 'Notation' | LearningStage | 'Timer';
 
 export type VisualStage = CfopSubStage;
 
@@ -34,8 +36,14 @@ export interface CfopCase {
   code: string;
   name: string;
   stage: LearningStage;
-  /** Etapa visual/stickering real para el diagrama 2D y el visor 3D (útil en CFOP Reducido) */
+  /** Etapa visual/stickering real para el diagrama 2D y el visor 3D (útil en guías Principiante y Reducido) */
   visualStage?: VisualStage;
+  /** Cara superior recomendada para este caso (ej. 'white' en Pasos 1-3 de Principiante, 'yellow' en Pasos 4-7) */
+  defaultTopFace?: TopFaceColor;
+  /** Ancla de setup personalizada para <twisty-player> (por defecto 'end'; 'start' en Paso 7 R' D' R D) */
+  setupAnchorOverride?: 'start' | 'end';
+  /** Marca pasos intuitivos que se resuelven por lógica más que por memorización estricta */
+  isIntuitive?: boolean;
   /** Familia/categoría oficial del caso */
   category: string;
   /** Etiqueta compacta de bloque/subsección (ej. 'OLL', 'Consejos Cruz', 'PLL Esquinas') */
@@ -83,6 +91,9 @@ export interface ActiveSelection {
   twoLook: boolean;
   stage: CfopStage;
   visualStage?: VisualStage;
+  defaultTopFace?: TopFaceColor;
+  setupAnchorOverride?: 'start' | 'end';
+  isIntuitive?: boolean;
   stickering: StickeringType;
   setupAnchor: 'start' | 'end';
   recognition: string;

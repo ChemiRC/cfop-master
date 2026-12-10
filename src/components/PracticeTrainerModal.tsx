@@ -480,15 +480,23 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               {/* Badges sin spoiler */}
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <span className="rounded border border-[#222226] bg-[#111113] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 sm:bg-[#09090B]">
-                  {currentCase.stage === 'Reducido'
-                    ? currentCase.sectionBadge ?? 'Reducido'
+                  {currentCase.stage === 'Reducido' ||
+                  currentCase.stage === 'Principiante'
+                    ? currentCase.sectionBadge ?? currentCase.stage
                     : currentCase.stage}
                 </span>
-                {currentCase.twoLook && (
-                  <span className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
-                    2-LOOK
+                {currentCase.isIntuitive && (
+                  <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+                    INTUITIVO
                   </span>
                 )}
+                {currentCase.twoLook &&
+                  currentCase.stage !== 'Principiante' &&
+                  currentCase.stage !== 'Reducido' && (
+                    <span className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                      2-LOOK
+                    </span>
+                  )}
                 {getMastery(currentCase.id) === 'practicing' && (
                   <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
                     Practicando
@@ -509,7 +517,13 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   <Cube2DPreview
                     alg={displayAlg}
                     stage={currentPreviewStage}
-                    topFace={topFace}
+                    topFace={currentCase.defaultTopFace ?? topFace}
+                    layerAnchor={
+                      currentCase.stage === 'Principiante' &&
+                      (currentCase.defaultTopFace ?? topFace) === 'white'
+                        ? 'top'
+                        : 'bottom'
+                    }
                     className="h-44 w-44 p-2 sm:h-48 sm:w-48"
                   />
                 </div>

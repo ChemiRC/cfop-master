@@ -20,6 +20,8 @@ import {
   CFOP_REDUCIDO_VIDEO_URL,
   CFOP_SUBCATEGORIES,
   CROSS_TIPS,
+  PRINCIPIANTE_CHAPTERS,
+  PRINCIPIANTE_VIDEO_URL,
 } from '../data/cfopData';
 import type {
   CaseMastery,
@@ -70,6 +72,14 @@ const STAGE_META: Record<
     twoLookLabel: string;
   }
 > = {
+  Principiante: {
+    name: 'Guía Cuby 3×3',
+    description:
+      '7 pasos desde cero con notación WCA y capítulos directos al tutorial de Cuby.',
+    dotColor: 'bg-[#38BDF8]',
+    codeColor: 'text-[#38BDF8]',
+    twoLookLabel: 'Base',
+  },
   Reducido: {
     name: 'Guía JS cuber',
     description:
@@ -110,6 +120,9 @@ const STAGE_META: Record<
 
 function getSectionBadgeClass(badge?: string): string {
   if (!badge) return 'border-zinc-700 bg-zinc-900 text-zinc-300';
+  if (badge.includes('Capa')) {
+    return 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]';
+  }
   if (badge === 'OLL' || badge === 'Consejos Cruz') {
     return 'border-[#EAB308]/40 bg-[#EAB308]/10 text-[#EAB308]';
   }
@@ -144,7 +157,7 @@ interface CatalogVisualTileProps {
   isLeftyGlobal: boolean;
   topFace: TopFaceColor;
   codeColor: string;
-  isReducido: boolean;
+  isGuideStage: boolean;
   onSelect: (cfopCase: CfopCase) => void;
   registerCardRef: (id: string, el: HTMLLIElement | null) => void;
 }
@@ -157,7 +170,7 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
     isLeftyGlobal,
     topFace,
     codeColor,
-    isReducido,
+    isGuideStage,
     onSelect,
     registerCardRef,
   }) => {
@@ -171,6 +184,11 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
     const displayAlg = isLeftyGlobal ? mirrorAlgLR(item.alg) : item.alg;
     const moveCount = countAlgMoves(displayAlg);
     const previewStage = resolveVisualStage(item);
+    const cardTopFace: TopFaceColor = item.defaultTopFace ?? topFace;
+    const layerAnchor: 'bottom' | 'top' =
+      item.stage === 'Principiante' && cardTopFace === 'white'
+        ? 'top'
+        : 'bottom';
 
     const tileBorderClass = isSelected
       ? 'border-[#FAFAFA] bg-[#16161A]'
@@ -197,7 +215,12 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
               {item.code}
             </span>
             <div className="flex shrink-0 items-center gap-1">
-              {item.twoLook && !isReducido && (
+              {item.isIntuitive && (
+                <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1 font-mono text-[7.5px] font-semibold leading-[13px] text-[#38BDF8]">
+                  INTUITIVO
+                </span>
+              )}
+              {item.twoLook && !isGuideStage && (
                 <span className="rounded bg-zinc-800 px-1 font-mono text-[8px] font-semibold leading-[14px] text-zinc-300">
                   2L
                 </span>
@@ -219,7 +242,8 @@ const CatalogVisualTile = React.memo<CatalogVisualTileProps>(
           <Cube2DPreview
             alg={displayAlg}
             stage={previewStage}
-            topFace={topFace}
+            topFace={cardTopFace}
+            layerAnchor={layerAnchor}
             fluid
           />
 
@@ -281,6 +305,11 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
     const moveCount = countAlgMoves(displayAlg);
     const altCount = item.altAlgs.length;
     const previewStage = resolveVisualStage(item);
+    const cardTopFace: TopFaceColor = item.defaultTopFace ?? topFace;
+    const layerAnchor: 'bottom' | 'top' =
+      item.stage === 'Principiante' && cardTopFace === 'white'
+        ? 'top'
+        : 'bottom';
 
     const cardBorderClass = isSelected
       ? 'border-[#FAFAFA] bg-[#16161A]'
@@ -322,7 +351,8 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
           <Cube2DPreview
             alg={displayAlg}
             stage={previewStage}
-            topFace={topFace}
+            topFace={cardTopFace}
+            layerAnchor={layerAnchor}
           />
 
           <div className="min-w-0 flex-1">
@@ -351,6 +381,12 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
                   )
                 )}
 
+                {item.isIntuitive && (
+                  <span className="rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1 font-mono text-[9px] font-medium leading-4 text-[#38BDF8]">
+                    INTUITIVO
+                  </span>
+                )}
+
                 {altCount > 0 && (
                   <span className="rounded border border-zinc-800 bg-[#09090B] px-1 font-mono text-[9px] leading-4 text-zinc-400">
                     +{altCount} ALT
@@ -372,7 +408,11 @@ const CatalogListCard = React.memo<CatalogListCardProps>(
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     title={`Ver en YouTube (${item.videoTimestamp})`}
-                    className="inline-flex h-7 items-center gap-0.5 rounded border border-[#222226] bg-[#09090B] px-1.5 font-mono text-[10px] tabular-nums text-zinc-400 transition-colors hover:border-[#10B981]/50 hover:text-[#10B981]"
+                    className={`inline-flex h-7 items-center gap-0.5 rounded border border-[#222226] bg-[#09090B] px-1.5 font-mono text-[10px] tabular-nums text-zinc-400 transition-colors ${
+                      item.stage === 'Principiante'
+                        ? 'hover:border-[#38BDF8]/50 hover:text-[#38BDF8]'
+                        : 'hover:border-[#10B981]/50 hover:text-[#10B981]'
+                    }`}
                   >
                     <span>▶ {item.videoTimestamp}</span>
                   </a>
@@ -522,7 +562,9 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
     []
   );
 
+  const isPrincipiante = stage === 'Principiante';
   const isReducido = stage === 'Reducido';
+  const isGuideStage = isPrincipiante || isReducido;
   const subcategories = CFOP_SUBCATEGORIES[stage] ?? ['Todos'];
   const meta = STAGE_META[stage];
   const stageCases = CASES_BY_STAGE[stage];
@@ -638,7 +680,11 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
   const practicingPct = (masteryCounts.practicing / totalCount) * 100;
 
   const practiceLabel = useMemo(() => {
-    const base = isReducido ? 'CFOP Reducido' : stage;
+    const base = isPrincipiante
+      ? 'Método Principiante'
+      : isReducido
+      ? 'CFOP Reducido'
+      : stage;
     const parts: string[] = [base];
     if (scope === '2look') parts.push(meta.twoLookLabel);
     if (selectedSubcategory !== 'Todos') parts.push(selectedSubcategory);
@@ -647,6 +693,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
     else if (masteryFilter === 'mastered') parts.push('Dominados');
     return parts.join(' · ');
   }, [
+    isPrincipiante,
     isReducido,
     masteryFilter,
     meta.twoLookLabel,
@@ -654,6 +701,24 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
     selectedSubcategory,
     stage,
   ]);
+
+  const guideVideoConfig = isPrincipiante
+    ? {
+        url: PRINCIPIANTE_VIDEO_URL,
+        buttonLabel: 'Video Cuby',
+        chapters: PRINCIPIANTE_CHAPTERS,
+        accentTextClass: 'text-[#38BDF8]',
+        hoverBorderClass: 'hover:border-[#38BDF8]/50',
+      }
+    : isReducido
+    ? {
+        url: CFOP_REDUCIDO_VIDEO_URL,
+        buttonLabel: 'Video JS cuber',
+        chapters: CFOP_REDUCIDO_CHAPTERS,
+        accentTextClass: 'text-[#10B981]',
+        hoverBorderClass: 'hover:border-[#10B981]/50',
+      }
+    : null;
 
   return (
     <div className="space-y-2.5 sm:space-y-3.5">
@@ -664,7 +729,11 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
             <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotColor}`} />
             <h1 className="truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
               <span translate="no">
-                {isReducido ? 'CFOP Reducido' : stage}
+                {isPrincipiante
+                  ? 'Método Principiante'
+                  : isReducido
+                  ? 'CFOP Reducido'
+                  : stage}
               </span>
               <span className="ml-2 hidden font-normal text-zinc-500 sm:inline">
                 {meta.name}
@@ -704,32 +773,34 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
         </div>
       </header>
 
-      {/* Panel compacto de capítulos de video para CFOP Reducido */}
-      {isReducido && (
+      {/* Panel compacto de capítulos de video para guías (Principiante / CFOP Reducido) */}
+      {guideVideoConfig && (
         <section className="space-y-2 rounded-lg border border-[#222226] bg-[#111113] p-2.5">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-xs text-zinc-400">{meta.description}</p>
             <a
-              href={CFOP_REDUCIDO_VIDEO_URL}
+              href={guideVideoConfig.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-1 rounded border border-[#222226] bg-[#09090B] px-2 py-1 font-mono text-[10px] text-zinc-300 transition-colors hover:border-zinc-700 hover:text-[#FAFAFA]"
             >
-              <span>Video JS cuber</span>
+              <span>{guideVideoConfig.buttonLabel}</span>
               <ExternalLink className="h-3 w-3 text-zinc-500" />
             </a>
           </div>
 
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-            {CFOP_REDUCIDO_CHAPTERS.map((chap) => (
+            {guideVideoConfig.chapters.map((chap) => (
               <a
                 key={chap.timestamp}
                 href={chap.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-[#222226] bg-[#09090B] px-2 font-mono text-[11px] text-zinc-400 transition-colors hover:border-[#10B981]/50 hover:text-zinc-200"
+                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-[#222226] bg-[#09090B] px-2 font-mono text-[11px] text-zinc-400 transition-colors hover:text-zinc-200 ${guideVideoConfig.hoverBorderClass}`}
               >
-                <span className="text-[#10B981]">▶ {chap.timestamp}</span>
+                <span className={guideVideoConfig.accentTextClass}>
+                  ▶ {chap.timestamp}
+                </span>
                 <span>{chap.label}</span>
               </a>
             ))}
@@ -795,7 +866,9 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Buscar ${
-                isReducido
+                isPrincipiante
+                  ? 'Paso 1, Cruz, Esquinas...'
+                  : isReducido
                   ? 'Reducido...'
                   : stage === 'OLL'
                   ? 'OLL 21, Sune...'
@@ -900,7 +973,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
 
         {/* Fila 2: Riel único horizontal con 2-Look rápido + Subcategorías oficiales */}
         <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          {twoLookCount > 0 && !isReducido && (
+          {twoLookCount > 0 && !isGuideStage && (
             <>
               <button
                 type="button"
@@ -1020,7 +1093,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               })}
             </div>
 
-            {availableTags.length > 0 && !isReducido && (
+            {availableTags.length > 0 && !isGuideStage && (
               <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                   RASGO:
@@ -1098,7 +1171,7 @@ export const CfopCatalogModule: React.FC<CfopCatalogModuleProps> = ({
               isLeftyGlobal={isLeftyGlobal}
               topFace={topFace}
               codeColor={meta.codeColor}
-              isReducido={isReducido}
+              isGuideStage={isGuideStage}
               onSelect={onSelectCase}
               registerCardRef={registerCardRef}
             />

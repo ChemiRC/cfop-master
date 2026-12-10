@@ -10,6 +10,8 @@ interface Cube2DPreviewProps {
   alg: string;
   stage: VisualStage;
   topFace?: TopFaceColor;
+  /** Capa base para Cross/F2L: 'bottom' en CFOP estándar, 'top' en Pasos 1–3 de Principiante con blanca arriba */
+  layerAnchor?: 'bottom' | 'top';
   /** Cuando es true, el contenedor llena el ancho disponible en relación 1:1 (ideal para Cuadrícula Visual) */
   fluid?: boolean;
   /** Clases opcionales para personalizar tamaño/espaciado del contenedor */
@@ -37,11 +39,18 @@ function quadPoints(
  * - F2L / Cross: Proyección isométrica 3D con énfasis en el par activo (FR).
  */
 export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
-  ({ alg, stage, topFace = 'yellow', fluid = false, className }) => {
+  ({
+    alg,
+    stage,
+    topFace = 'yellow',
+    layerAnchor = 'bottom',
+    fluid = false,
+    className,
+  }) => {
     const markerUid = useId().replace(/:/g, '');
     const sim = useMemo(
-      () => simulateCasePreState(alg, stage, topFace),
-      [alg, stage, topFace]
+      () => simulateCasePreState(alg, stage, topFace, layerAnchor),
+      [alg, stage, topFace, layerAnchor]
     );
     const isLastLayer = stage === 'OLL' || stage === 'PLL';
     const topPrimaryColor = topFace === 'yellow' ? '#EAB308' : '#FAFAFA';

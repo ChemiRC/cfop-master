@@ -112,6 +112,7 @@ const STAGE_ACCENTS: Record<
   { label: string; dotClass: string; textClass: string }
 > = {
   Notation: { label: 'WCA', dotClass: 'bg-[#FAFAFA]', textClass: 'text-[#FAFAFA]' },
+  Principiante: { label: 'PRINCIPIANTE', dotClass: 'bg-[#38BDF8]', textClass: 'text-[#38BDF8]' },
   Reducido: { label: 'REDUCIDO', dotClass: 'bg-[#10B981]', textClass: 'text-[#10B981]' },
   Cross: { label: 'CROSS', dotClass: 'bg-[#F4F4F5]', textClass: 'text-[#F4F4F5]' },
   F2L: { label: 'F2L', dotClass: 'bg-[#3B82F6]', textClass: 'text-[#3B82F6]' },
@@ -279,12 +280,19 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
 
   const moves = useMemo(() => splitAlgMoves(effectiveAlg), [effectiveAlg]);
 
-  const effectiveStickering: StickeringType = forceFullStickering
-    ? 'full'
-    : selection.stickering;
+  const effectiveStickering: StickeringType =
+    forceFullStickering ||
+    (selection.stage === 'Principiante' && selection.setupAnchor === 'start')
+      ? 'full'
+      : selection.stickering;
   const effectiveSetupAlg = effectiveTopFace === 'yellow' ? 'z2' : '';
-  const effectiveStickeringMask =
-    STICKERING_MASKS[effectiveTopFace][effectiveStickering];
+  const isPrincipianteWhiteTop =
+    selection.stage === 'Principiante' &&
+    selection.defaultTopFace === 'white' &&
+    effectiveTopFace === 'white';
+  const effectiveStickeringMask = isPrincipianteWhiteTop
+    ? STICKERING_MASKS.yellow[effectiveStickering]
+    : STICKERING_MASKS[effectiveTopFace][effectiveStickering];
 
   const latestPropsRef = useRef({
     alg: effectiveAlg,
@@ -815,6 +823,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   const previewStageFor2D: VisualStage =
     selection.visualStage ??
     (selection.stage === 'Notation' ||
+    selection.stage === 'Principiante' ||
     selection.stage === 'Reducido' ||
     selection.stage === 'Timer'
       ? 'F2L'
@@ -865,6 +874,11 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         {selection.sectionBadge && (
           <span className="hidden rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-300 sm:inline">
             {selection.sectionBadge}
+          </span>
+        )}
+        {selection.isIntuitive && (
+          <span className="hidden rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#38BDF8] sm:inline">
+            INTUITIVO
           </span>
         )}
         {!selection.sectionBadge && selection.twoLook && (
@@ -921,6 +935,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
               alg={effectiveAlg}
               stage={previewStageFor2D}
               topFace={effectiveTopFace}
+              layerAnchor={isPrincipianteWhiteTop ? 'top' : 'bottom'}
               className="h-40 w-40 p-1.5"
             />
           </div>
@@ -1133,9 +1148,18 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
               href={selection.videoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#10B981] transition-colors hover:bg-[#10B981]/20"
+              className={`inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                selection.stage === 'Principiante'
+                  ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8] hover:bg-[#38BDF8]/20'
+                  : 'border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20'
+              }`}
             >
-              <span>▶ {selection.videoTimestamp} · Video JS cuber</span>
+              <span>
+                ▶ {selection.videoTimestamp} ·{' '}
+                {selection.stage === 'Principiante'
+                  ? 'Video Cuby'
+                  : 'Video JS cuber'}
+              </span>
               <ExternalLink className="h-3 w-3" />
             </a>
           )}

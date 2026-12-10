@@ -180,13 +180,13 @@ const MIRROR_SAME_DIRECTION = new Set(['M', 'x']);
 
 /**
  * Resuelve la etapa visual real para diagramas 2D y stickering 3D
- * (unificando casos de CFOP Reducido y etapas estándar).
+ * (unificando casos de guías Principiante/Reducido y etapas CFOP estándar).
  */
 export function resolveVisualStage(
   item: Pick<CfopCase, 'stage' | 'visualStage'>
 ): VisualStage {
   if (item.visualStage) return item.visualStage;
-  if (item.stage === 'Reducido') return 'OLL';
+  if (item.stage === 'Reducido' || item.stage === 'Principiante') return 'OLL';
   return item.stage;
 }
 
