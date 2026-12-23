@@ -14,6 +14,8 @@ interface Cube2DPreviewProps {
   layerAnchor?: 'bottom' | 'top';
   /** Cuando es true, el contenedor llena el ancho disponible en relación 1:1 (ideal para Cuadrícula Visual) */
   fluid?: boolean;
+  /** Variante sin borde externo (ideal para miniaturas compactas en el dock móvil) */
+  borderless?: boolean;
   /** Clases opcionales para personalizar tamaño/espaciado del contenedor */
   className?: string;
 }
@@ -45,6 +47,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
     topFace = 'yellow',
     layerAnchor = 'bottom',
     fluid = false,
+    borderless = false,
     className,
   }) => {
     const markerUid = useId().replace(/:/g, '');
@@ -57,13 +60,14 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
     const hasCustomRadius = Boolean(
       className && /\brounded(?:-[\w[\]]+)?\b/.test(className)
     );
+    const borderClass = borderless ? '' : 'border border-subtle';
     const boxClassName = className
-      ? `flex shrink-0 items-center justify-center overflow-hidden border border-white/[0.07] bg-[#0B0B0E] ${
-          hasCustomRadius ? '' : 'rounded-xl'
+      ? `flex shrink-0 items-center justify-center overflow-hidden bg-viewport ${borderClass} ${
+          hasCustomRadius ? '' : 'rounded-lg'
         } ${className}`
       : fluid
-      ? 'flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-2'
-      : 'flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-1.5 sm:h-20 sm:w-20';
+      ? `flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-viewport p-2 ${borderClass}`
+      : `flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-viewport p-1.5 sm:h-20 sm:w-20 ${borderClass}`;
 
     if (isLastLayer) {
       const cellSize = 18;
@@ -84,7 +88,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
             : cell.masked
             ? '#1F1F26'
             : topPrimaryColor;
-        const fillOpacity = stage === 'PLL' ? 0.9 : 1;
+        const fillOpacity = stage === 'PLL' ? 0.92 : 1;
 
         return (
           <rect
@@ -190,7 +194,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
               width={65}
               height={65}
               rx={4}
-              fill="#141418"
+              fill="#131317"
               stroke="rgba(255, 255, 255, 0.08)"
               strokeWidth={1}
             />
@@ -308,7 +312,7 @@ export const Cube2DPreview: React.FC<Cube2DPreviewProps> = React.memo(
         >
           <polygon
             points={`${ubl[0]},${ubl[1]} ${ubl[0] + 3 * eR[0]},${ubl[1] + 3 * eR[1]} ${ubl[0] + 3 * eR[0]},${ubl[1] + 3 * eR[1] + 3 * eD[1]} ${ufr[0]},${ufr[1] + 3 * eD[1]} ${ulf[0]},${ulf[1] + 3 * eD[1]} ${ulf[0]},${ulf[1]}`}
-            fill="#141418"
+            fill="#131317"
             stroke="rgba(255, 255, 255, 0.08)"
             strokeWidth={1.2}
             strokeLinejoin="round"

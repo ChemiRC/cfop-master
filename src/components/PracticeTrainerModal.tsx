@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   CheckCircle2,
+  CircleDot,
   Copy,
   Eye,
-  Flame,
+  EyeOff,
   Lightbulb,
   Play,
   RotateCcw,
@@ -37,6 +38,9 @@ interface PracticeTrainerModalProps {
   onOpenIn3D: (cfopCase: CfopCase) => void;
   onClose: () => void;
 }
+
+const SHOW_SETUP_STORAGE_KEY = 'cfop_show_setup';
+const RANDOM_AUF_STORAGE_KEY = 'cfop_random_auf';
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -85,6 +89,32 @@ function randomAufStep(): AufStep {
   return Math.floor(Math.random() * 4) as AufStep;
 }
 
+function loadInitialShowSetup(): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(SHOW_SETUP_STORAGE_KEY);
+      if (saved === 'false') return false;
+      if (saved === 'true') return true;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return true;
+}
+
+function loadInitialRandomAuf(defaultValue: boolean): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(RANDOM_AUF_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return defaultValue;
+}
+
 export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   cases,
   stageLabel,
@@ -109,19 +139,49 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   );
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
-  const [showSetup, setShowSetup] = useState<boolean>(false);
+  // Setup visible y persistente entre tarjetas y sesiones
+  const [showSetup, setShowSetup] = useState<boolean>(loadInitialShowSetup);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [randomAufEnabled, setRandomAufEnabled] = useState<boolean>(() =>
-    cases.some((c) => {
-      const st = resolveVisualStage(c);
-      return st === 'OLL' || st === 'PLL';
-    })
+    loadInitialRandomAuf(
+      cases.some((c) => {
+        const st = resolveVisualStage(c);
+        return st === 'OLL' || st === 'PLL';
+      })
+    )
   );
   const [aufStep, setAufStep] = useState<AufStep>(() => randomAufStep());
   const [copiedKey, setCopiedKey] = useState<'alg' | 'setup' | null>(null);
   const [knownCount, setKnownCount] = useState<number>(0);
   const [reviewCount, setReviewCount] = useState<number>(0);
   const [missedIds, setMissedIds] = useState<Set<string>>(() => new Set());
+
+  const handleToggleShowSetup = useCallback(() => {
+    triggerHaptic('selection');
+    setShowSetup((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SHOW_SETUP_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleRandomAuf = useCallback(() => {
+    triggerHaptic('selection');
+    setRandomAufEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(RANDOM_AUF_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      if (next) setAufStep(randomAufStep());
+      return next;
+    });
+  }, []);
 
   // Bloquea el scroll del fondo mientras el modal está abierto
   useEffect(() => {
@@ -155,7 +215,6 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
   const resetCardUi = useCallback(() => {
     setIsRevealed(false);
-    setShowSetup(false);
     setShowHint(false);
     setCopiedKey(null);
     setAufStep(randomAufStep());
@@ -211,11 +270,10 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
       return next;
     });
 
-    // Re-inserta el caso ~3 tarjetas después dentro de la sesión actual (spaced repetition)
+    // Re-inserta el caso ~3 tarjetas después dentro de la sesión actual
     setQueue((prev) => {
       const insertAt = Math.min(prev.length, currentIndex + 4);
       const next = [...prev];
-      // Evita duplicar si ya existe más adelante en la cola
       const alreadyAhead = prev
         .slice(currentIndex + 1)
         .some((item) => item.id === currentCase.id);
@@ -238,7 +296,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
     resetCardUi();
   }, [currentCase, onSetMastery, resetCardUi]);
 
-  // Atajos de teclado completos en escritorio: Space/Enter revelar, 1/← Repasar, 2/→ Dominado, S Setup, H Pista, Esc cerrar
+  // Atajos de teclado completos: Space/Enter revelar, 1/← Repasar, 2/→ Dominado, S Setup, H Pista, Esc cerrar
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -262,6 +320,12 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
       if (isComplete || !currentCase) return;
 
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        handleToggleShowSetup();
+        return;
+      }
+
       if (!isRevealed) {
         if (e.code === 'Space' || e.key === 'Enter') {
           e.preventDefault();
@@ -271,10 +335,6 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
           e.preventDefault();
           triggerHaptic('selection');
           setShowHint((prev) => !prev);
-        } else if (e.key === 's' || e.key === 'S') {
-          e.preventDefault();
-          triggerHaptic('selection');
-          setShowSetup((prev) => !prev);
         }
       } else {
         if (e.key === '1' || e.key === 'ArrowLeft') {
@@ -283,10 +343,6 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
         } else if (e.key === '2' || e.key === 'ArrowRight') {
           e.preventDefault();
           handleGradeKnown();
-        } else if (e.key === 's' || e.key === 'S') {
-          e.preventDefault();
-          triggerHaptic('selection');
-          setShowSetup((prev) => !prev);
         }
       }
     };
@@ -297,6 +353,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
     currentCase,
     handleGradeKnown,
     handleGradeReview,
+    handleToggleShowSetup,
     isComplete,
     isRevealed,
     onClose,
@@ -312,37 +369,35 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`Entrenamiento Active Recall: ${stageLabel}`}
-      className="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4"
+      className="fixed inset-0 z-50 flex flex-col bg-black/80 sm:items-center sm:justify-center sm:p-4"
     >
-      <div className="pt-safe pb-safe-2 flex h-full w-full flex-col bg-[#111114] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:overflow-hidden sm:rounded-2xl sm:border sm:border-white/[0.1] sm:shadow-2xl sm:pt-0 sm:pb-0">
+      <div className="pt-safe pb-safe-2 flex h-full w-full flex-col bg-surface shadow-rim sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:overflow-hidden sm:rounded-lg sm:border sm:border-default sm:pt-0 sm:pb-0">
         {/* Cabecera de sesión */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-subtle px-4 py-3.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#10B981]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-status-mastered">
                 Active Recall
               </span>
-              <span className="text-white/20">·</span>
-              <span className="truncate text-xs font-medium text-zinc-300">
+              <span className="text-ink-muted">·</span>
+              <span className="truncate text-xs font-medium text-ink-secondary">
                 {stageLabel}
               </span>
             </div>
-            <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] tabular-nums text-zinc-400">
+            <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
               <span>
                 {Math.min(currentIndex + 1, queue.length)}/{queue.length}
               </span>
               {accuracy !== null && (
                 <>
-                  <span className="text-white/20">·</span>
-                  <span className="text-[#10B981]">
+                  <span>·</span>
+                  <span className="text-status-mastered">
                     {accuracy}% aciertos
                   </span>
                 </>
               )}
               {isLeftyGlobal && (
-                <span className="font-mono text-[11px] text-zinc-300">
-                  · L↔R
-                </span>
+                <span className="text-ink-secondary">· L↔R</span>
               )}
             </div>
           </div>
@@ -351,23 +406,19 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
             {supportsLastLayerAuf && (
               <button
                 type="button"
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setRandomAufEnabled((prev) => {
-                    const next = !prev;
-                    if (next) setAufStep(randomAufStep());
-                    return next;
-                  });
-                }}
+                onClick={handleToggleRandomAuf}
                 aria-pressed={randomAufEnabled}
-                title="Rotar aleatoriamente 0°/90°/180°/270° cada diagrama OLL/PLL para entrenar reconocimiento multi-ángulo"
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 font-mono text-[11px] font-medium transition-colors ${
+                title="Rotar aleatoriamente 0°/90°/180°/270° cada diagrama OLL/PLL"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
                   randomAufEnabled
-                    ? 'border-transparent bg-[#FAFAFA] font-semibold text-[#09090B]'
-                    : 'border-white/[0.08] bg-[#17171B] text-zinc-400 hover:border-white/[0.15] hover:text-[#FAFAFA]'
+                    ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
+                    : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
                 }`}
               >
-                <RotateCw className="h-3.5 w-3.5 shrink-0" />
+                <RotateCw
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                />
                 <span className="hidden sm:inline">Random AUF</span>
                 <span className="sm:hidden">AUF</span>
               </button>
@@ -377,9 +428,9 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               onClick={handleShuffleDeck}
               title="Mezclar tarjetas"
               aria-label="Mezclar tarjetas"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#17171B] px-2.5 font-mono text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/[0.15] hover:text-[#FAFAFA]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-subtle bg-elevated px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
             >
-              <Shuffle className="h-3.5 w-3.5" />
+              <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span className="hidden sm:inline">Mezclar</span>
             </button>
             <button
@@ -389,17 +440,17 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 onClose();
               }}
               aria-label="Cerrar entrenador"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#17171B] text-zinc-300 transition-colors hover:border-white/[0.15] hover:text-[#FAFAFA]"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-subtle bg-elevated text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
         {/* Barra de progreso 2px */}
-        <div className="h-[2px] w-full shrink-0 bg-white/[0.07]">
+        <div className="h-[2px] w-full shrink-0 bg-white/[0.06]">
           <div
-            className="h-full bg-[#10B981] transition-all duration-300"
+            className="h-full bg-status-mastered transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -407,37 +458,40 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
         {/* Cuerpo principal */}
         {isComplete || !currentCase ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-            <CheckCircle2 className="h-10 w-10 text-[#10B981]" />
-            <h2 className="mt-4 text-lg font-semibold leading-tight tracking-[-0.02em] text-[#FAFAFA]">
+            <CheckCircle2
+              className="h-10 w-10 text-status-mastered"
+              strokeWidth={1.75}
+            />
+            <h2 className="mt-4 text-lg font-semibold leading-tight tracking-[-0.02em] text-ink-primary">
               Sesión completada
             </h2>
-            <p className="mt-1.5 text-sm text-zinc-400">
-              Practicaste {totalRated} {totalRated === 1 ? 'tarjeta' : 'tarjetas'} de{' '}
-              {stageLabel}
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Practicaste {totalRated}{' '}
+              {totalRated === 1 ? 'tarjeta' : 'tarjetas'} de {stageLabel}
             </p>
 
-            <div className="mt-6 grid w-full max-w-xs grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.07]">
-              <div className="bg-[#17171B] p-3">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#10B981]">
+            <div className="mt-6 grid w-full max-w-xs grid-cols-3 gap-px overflow-hidden rounded-lg border border-subtle bg-[var(--border-subtle)]">
+              <div className="bg-elevated p-3">
+                <div className="font-mono text-lg font-semibold tabular-nums text-status-mastered">
                   {knownCount}
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   Dominados
                 </div>
               </div>
-              <div className="bg-[#17171B] p-3">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#F59E0B]">
+              <div className="bg-elevated p-3">
+                <div className="font-mono text-lg font-semibold tabular-nums text-status-practicing">
                   {reviewCount}
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   A repasar
                 </div>
               </div>
-              <div className="bg-[#17171B] p-3">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#FAFAFA]">
+              <div className="bg-elevated p-3">
+                <div className="font-mono text-lg font-semibold tabular-nums text-ink-primary">
                   {accuracy ?? 100}%
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   Precisión
                 </div>
               </div>
@@ -448,18 +502,21 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRestartMissed}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#17171B] px-4 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25]"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-default bg-elevated px-4 text-sm font-semibold text-ink-primary shadow-rim transition-colors duration-150 ease-expo-out hover:border-strong hover:bg-hover"
                 >
-                  <Flame className="h-4 w-4 text-[#F59E0B]" />
+                  <CircleDot
+                    className="h-4 w-4 text-status-practicing"
+                    strokeWidth={1.75}
+                  />
                   <span>Repasar los que costaron ({missedIds.size})</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleShuffleDeck}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-cta px-4 text-sm font-semibold text-cta-ink transition-colors duration-150 ease-expo-out hover:bg-cta-hover"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
                 <span>Otra ronda completa</span>
               </button>
               <button
@@ -468,7 +525,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   triggerHaptic('light');
                   onClose();
                 }}
-                className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-white/[0.07] bg-[#17171B] px-4 text-sm font-medium text-zinc-300 transition-colors hover:border-white/[0.14] hover:text-[#FAFAFA]"
+                className="inline-flex h-12 w-full items-center justify-center rounded-md border border-subtle bg-elevated px-4 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
               >
                 Volver al catálogo
               </button>
@@ -478,32 +535,30 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
           <>
             <div className="no-scrollbar flex flex-1 flex-col items-center overflow-y-auto px-4 py-5">
               {/* Meta limpia sin spoiler */}
-              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-zinc-400">
-                <span className="uppercase tracking-wider text-zinc-300">
+              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-ink-secondary">
+                <span className="uppercase tracking-wider text-ink-primary">
                   {currentCase.stage === 'Reducido' ||
                   currentCase.stage === 'Principiante'
                     ? currentCase.sectionBadge ?? currentCase.stage
                     : currentCase.stage}
                 </span>
                 {currentCase.isIntuitive && (
-                  <span className="text-[#38BDF8]">· Intuitivo</span>
+                  <span className="text-accent-principiante">· Intuitivo</span>
                 )}
                 {currentCase.twoLook &&
                   currentCase.stage !== 'Principiante' &&
-                  currentCase.stage !== 'Reducido' && (
-                    <span>· 2-Look</span>
-                  )}
+                  currentCase.stage !== 'Reducido' && <span>· 2-Look</span>}
                 {getMastery(currentCase.id) === 'practicing' && (
-                  <span className="inline-flex items-center gap-1.5 text-[#F59E0B]">
+                  <span className="inline-flex items-center gap-1.5 text-status-practicing">
                     <span>·</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-practicing" />
                     <span>Practicando</span>
                   </span>
                 )}
                 {getMastery(currentCase.id) === 'mastered' && (
-                  <span className="inline-flex items-center gap-1.5 text-[#10B981]">
+                  <span className="inline-flex items-center gap-1.5 text-status-mastered">
                     <span>·</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-mastered" />
                     <span>Dominado</span>
                   </span>
                 )}
@@ -512,7 +567,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               {/* Diagrama 2D grande con rotación Random AUF opcional */}
               <div className="my-5">
                 <div
-                  className={`transition-transform duration-200 ${activeAufMeta.rotateClass}`}
+                  className={`transition-transform duration-150 ease-expo-out ${activeAufMeta.rotateClass}`}
                 >
                   <Cube2DPreview
                     alg={displayAlg}
@@ -524,29 +579,30 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                         ? 'top'
                         : 'bottom'
                     }
-                    className="h-44 w-44 rounded-2xl p-2.5 sm:h-48 sm:w-48"
+                    className="h-44 w-44 rounded-lg p-2.5 sm:h-48 sm:w-48"
                   />
                 </div>
               </div>
 
-              {/* Botones táctiles de apoyo sin spoiler: Setup (Inverso) y Pista */}
+              {/* Controles de apoyo sin spoiler: Setup siempre visible (persistente) + Pista */}
               <div className="flex w-full max-w-md items-center justify-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setShowSetup((prev) => !prev);
-                  }}
-                  aria-expanded={showSetup}
-                  className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 font-mono text-xs font-medium transition-colors ${
+                  onClick={handleToggleShowSetup}
+                  aria-pressed={showSetup}
+                  className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-xs font-medium transition-colors duration-150 ease-expo-out ${
                     showSetup
-                      ? 'border-white/75 bg-[#1D1D24] text-[#FAFAFA]'
-                      : 'border-white/[0.08] bg-[#17171B] text-zinc-300 hover:border-white/[0.15] hover:text-[#FAFAFA]'
+                      ? 'border-strong bg-elevated text-ink-primary shadow-rim'
+                      : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
                   }`}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Setup (Inverso)</span>
-                  <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 lg:inline">
+                  {showSetup ? (
+                    <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  ) : (
+                    <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  )}
+                  <span>Setup siempre visible</span>
+                  <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary lg:inline">
                     S
                   </kbd>
                 </button>
@@ -559,31 +615,31 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       setShowHint((prev) => !prev);
                     }}
                     aria-expanded={showHint}
-                    className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 font-mono text-xs font-medium transition-colors ${
+                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-xs font-medium transition-colors duration-150 ease-expo-out ${
                       showHint
-                        ? 'border-white/75 bg-[#1D1D24] text-[#FAFAFA]'
-                        : 'border-white/[0.08] bg-[#17171B] text-zinc-300 hover:border-white/[0.15] hover:text-[#FAFAFA]'
+                        ? 'border-strong bg-elevated text-ink-primary shadow-rim'
+                        : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
                     }`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5" />
+                    <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Pista</span>
-                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 text-[10px] leading-none text-zinc-400 lg:inline">
+                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary lg:inline">
                       H
                     </kbd>
                   </button>
                 )}
               </div>
 
-              {/* Bloque Setup (Inverso) */}
+              {/* Bloque Setup (Inverso) — visible por defecto y persistente */}
               {showSetup && (
-                <div className="mt-3 flex w-full max-w-md items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#17171B] px-3.5 py-3">
+                <div className="mt-3 flex w-full max-w-md items-center justify-between gap-2.5 rounded-lg border border-subtle bg-elevated px-3.5 py-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                      Armar caso desde cubo resuelto
+                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+                      Setup (inverso desde resuelto)
                     </div>
                     <p
                       translate="no"
-                      className="mt-1 break-words font-mono text-sm tracking-wide tabular-nums text-[#FAFAFA]"
+                      className="mt-1 break-words font-mono text-sm tracking-wide tabular-nums text-ink-primary"
                     >
                       {setupAlg}
                     </p>
@@ -592,61 +648,71 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     type="button"
                     onClick={() => handleCopy(setupAlg, 'setup')}
                     aria-label="Copiar setup inverso"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-[#FAFAFA]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-subtle bg-surface px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
                   >
                     {copiedKey === 'setup' ? (
-                      <Check className="h-4 w-4 text-[#10B981]" />
+                      <Check
+                        className="h-3.5 w-3.5 text-status-mastered"
+                        strokeWidth={1.75}
+                      />
                     ) : (
-                      <Copy className="h-4 w-4" />
+                      <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                     )}
+                    <span>
+                      {copiedKey === 'setup' ? 'Copiado' : 'Copiar setup'}
+                    </span>
                   </button>
                 </div>
               )}
 
               {/* Bloque Pista (sin revelar el algoritmo) */}
               {showHint && !isRevealed && (
-                <div className="mt-3 w-full max-w-md rounded-xl border border-white/[0.07] bg-[#17171B] px-3.5 py-3 text-left">
+                <div className="mt-3 w-full max-w-md rounded-lg border border-subtle bg-elevated px-3.5 py-3 text-left">
                   {currentCase.auf && (
-                    <p className="font-mono text-xs text-[#E2CFA0]">
-                      <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                    <p className="font-mono text-xs text-alg-prime">
+                      <span className="text-[10px] uppercase tracking-wider text-ink-muted">
                         AUF:{' '}
                       </span>
                       {currentCase.auf}
                     </p>
                   )}
-                  <p className="mt-1 text-sm leading-relaxed text-zinc-300">
+                  <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
                     {currentCase.recognition}
                   </p>
                 </div>
               )}
 
-              {/* Respuesta revelada */}
+              {/* Respuesta revelada (un solo nivel de elevación) */}
               {isRevealed ? (
-                <div className="mt-3.5 w-full max-w-md space-y-3 rounded-xl border border-white/[0.08] bg-[#17171B] p-4 text-left">
+                <div className="mt-3.5 w-full max-w-md space-y-3 rounded-lg border border-default bg-elevated p-4 text-left shadow-rim">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span
                         translate="no"
-                        className="font-mono text-xs font-semibold tabular-nums text-[#10B981]"
+                        className="font-mono text-xs font-semibold tabular-nums text-status-mastered"
                       >
                         {currentCase.code}
                       </span>
-                      <h3 className="truncate text-[15px] font-semibold leading-snug text-[#FAFAFA]">
+                      <h3 className="truncate text-[15px] font-semibold leading-snug tracking-[-0.02em] text-ink-primary">
                         {currentCase.name}
                       </h3>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleCopy(displayAlg, 'alg')}
                         aria-label="Copiar algoritmo"
-                        className="flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-[#FAFAFA]"
+                        className="inline-flex h-9 items-center gap-1 rounded-md border border-subtle bg-surface px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
                       >
                         {copiedKey === 'alg' ? (
-                          <Check className="h-4 w-4 text-[#10B981]" />
+                          <Check
+                            className="h-3.5 w-3.5 text-status-mastered"
+                            strokeWidth={1.75}
+                          />
                         ) : (
-                          <Copy className="h-4 w-4" />
+                          <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                         )}
+                        <span>{copiedKey === 'alg' ? 'Copiado' : 'Copiar'}</span>
                       </button>
                       <button
                         type="button"
@@ -654,58 +720,64 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                           triggerHaptic('selection');
                           onOpenIn3D(currentCase);
                         }}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FAFAFA] px-3 font-mono text-xs font-semibold text-[#09090B] transition-colors hover:bg-zinc-200"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-strong bg-surface px-2.5 font-mono text-xs font-semibold text-ink-primary transition-colors duration-150 ease-expo-out hover:bg-hover"
                       >
-                        <Play className="h-3.5 w-3.5 fill-current" />
+                        <Play
+                          className="h-3.5 w-3.5 fill-current"
+                          strokeWidth={1.75}
+                        />
                         <span>Abrir en 3D</span>
                       </button>
                     </div>
                   </div>
 
-                  <div className="border-t border-white/[0.07] pt-3">
+                  <div className="border-t border-subtle pt-3">
                     <AlgNotationBadges alg={displayAlg} compact />
                   </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[0.07] pt-3 font-mono text-xs text-zinc-400">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-subtle pt-3 font-mono text-xs text-ink-secondary">
                     {applyAufToCard && (
                       <span>
-                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-                          ÁNGULO:{' '}
+                        <span className="text-[10px] uppercase tracking-wider text-ink-muted">
+                          Ángulo:{' '}
                         </span>
-                        <span className="text-[#7DD3FC]">
+                        <span className="text-alg-double">
                           {activeAufMeta.revealedLabel}
                         </span>
                       </span>
                     )}
                     {currentCase.grip && (
                       <span>
-                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-                          AGARRE:{' '}
+                        <span className="text-[10px] uppercase tracking-wider text-ink-muted">
+                          Agarre:{' '}
                         </span>
-                        <span className="text-zinc-200">
+                        <span className="text-ink-primary">
                           {currentCase.grip}
                         </span>
                       </span>
                     )}
                     {currentCase.auf && (
                       <span>
-                        <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                        <span className="text-[10px] uppercase tracking-wider text-ink-muted">
                           AUF:{' '}
                         </span>
-                        <span className="text-zinc-200">{currentCase.auf}</span>
+                        <span className="text-ink-primary">
+                          {currentCase.auf}
+                        </span>
                       </span>
                     )}
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 max-w-xs text-center text-xs leading-relaxed text-zinc-500">
-                  Reconoce el patrón, ejecútalo en tu cubo físico y revela para verificar.
+                <p className="mt-4 max-w-xs text-center text-xs leading-relaxed text-ink-muted">
+                  Reconoce el patrón, ejecútalo en tu cubo físico y revela para
+                  verificar.
                 </p>
               )}
             </div>
 
             {/* Zona de pulgar fija en la parte inferior (h-12) */}
-            <div className="shrink-0 border-t border-white/[0.07] bg-[#111114] px-4 py-3.5">
+            <div className="shrink-0 border-t border-subtle bg-surface px-4 py-3.5">
               {!isRevealed ? (
                 <button
                   type="button"
@@ -713,11 +785,11 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     triggerHaptic('light');
                     setIsRevealed(true);
                   }}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-zinc-200 active:bg-zinc-300"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-cta px-4 text-sm font-semibold text-cta-ink transition-colors duration-150 ease-expo-out hover:bg-cta-hover"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4" strokeWidth={1.75} />
                   <span>Mostrar algoritmo</span>
-                  <kbd className="hidden rounded border border-black/15 bg-black/5 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-[#09090B]/70 lg:inline">
+                  <kbd className="hidden rounded-[4px] border border-black/15 bg-black/5 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-cta-ink/75 lg:inline">
                     Espacio
                   </kbd>
                 </button>
@@ -726,22 +798,28 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   <button
                     type="button"
                     onClick={handleGradeReview}
-                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#17171B] px-3 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25] active:bg-[#25252D]"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-md border border-default bg-elevated px-3 text-sm font-semibold text-ink-primary shadow-rim transition-colors duration-150 ease-expo-out hover:border-strong hover:bg-hover"
                   >
-                    <Flame className="h-4 w-4 text-[#F59E0B]" />
+                    <CircleDot
+                      className="h-4 w-4 text-status-practicing"
+                      strokeWidth={1.75}
+                    />
                     <span>Repasar</span>
-                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 lg:inline">
+                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary lg:inline">
                       1 / ←
                     </kbd>
                   </button>
                   <button
                     type="button"
                     onClick={handleGradeKnown}
-                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#17171B] px-3 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#1F1F25] active:bg-[#25252D]"
+                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-md border border-default bg-elevated px-3 text-sm font-semibold text-ink-primary shadow-rim transition-colors duration-150 ease-expo-out hover:border-strong hover:bg-hover"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
+                    <CheckCircle2
+                      className="h-4 w-4 text-status-mastered"
+                      strokeWidth={1.75}
+                    />
                     <span>¡Lo domino!</span>
-                    <kbd className="hidden rounded border border-white/[0.12] bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 lg:inline">
+                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary lg:inline">
                       2 / →
                     </kbd>
                   </button>

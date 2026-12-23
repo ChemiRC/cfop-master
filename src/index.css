@@ -4,35 +4,43 @@
 
 @layer base {
   :root {
-    /* Pure Matte Obsidian Surface Hierarchy */
-    --bg-canvas: #09090b;
-    --bg-surface-1: #111114;
-    --bg-surface-2: #17171b;
-    --bg-surface-3: #1f1f25;
-    --bg-selected: #18181d;
-    --bg-viewport: #0b0b0e;
+    /* Stepped Carbon Surface Ladder */
+    --bg-canvas: #0a0a0c;
+    --bg-surface: #121215;
+    --bg-elevated: #18181d;
+    --bg-hover: #1f1f26;
+    --bg-viewport: #0d0d10;
 
-    /* Ultra-Subtle Hairline Borders & Focus Ring */
-    --border-hairline: rgba(255, 255, 255, 0.07);
-    --border-subtle: rgba(255, 255, 255, 0.12);
-    --border-strong: rgba(255, 255, 255, 0.8);
-    --highlight-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-    --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px rgba(250, 250, 250, 0.85);
+    /* WCAG 2.2 AA Verified Ink Hierarchy */
+    --ink-primary: #ededef;
+    --ink-secondary: #b4b4be;
+    --ink-muted: #8a8a96;
+    --ink-disabled: #5c5c66;
 
-    /* Monochrome Text Hierarchy */
-    --text-primary: #fafafa;
-    --text-secondary: #a1a1aa;
-    --text-muted: #7e7e8a;
-    --ink-dark: #09090b;
+    /* Hairline Borders, Overhead Rim & Geist Focus Ring */
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.13);
+    --border-strong: rgba(255, 255, 255, 0.26);
+    --rim-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
 
-    /* Strict WCA & Mastery Accents */
+    /* Primary CTA & Desaturated Semantic Accents */
+    --cta-bg: #e8e8ec;
+    --cta-hover: #fafafa;
+    --cta-ink: #0a0a0c;
+
     --accent-principiante: #38bdf8;
-    --accent-reducido: #10b981;
+    --accent-reducido: #34d399;
     --accent-cross: #e4e4e7;
-    --accent-f2l: #3b82f6;
+    --accent-f2l: #60a5fa;
     --accent-oll: #eab308;
-    --accent-pll: #ef4444;
-    --accent-practicing: #f59e0b;
+    --accent-pll: #f87171;
+
+    --status-mastered: #34d399;
+    --status-practicing: #fbbf24;
+    --status-danger: #ef4444;
+
+    --alg-prime: #e6c17a;
+    --alg-double: #7dd3fc;
   }
 
   html {
@@ -45,7 +53,7 @@
 
   body {
     background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    color: var(--ink-primary);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overflow-x: clip;
     overscroll-behavior-y: none;
@@ -59,10 +67,10 @@
     touch-action: manipulation;
   }
 
-  /* Anillo de foco limpio para navegación con teclado */
+  /* Anillo de foco doble estilo Geist para accesibilidad por teclado */
   :where(button, a, [role='button'], input, [tabindex]):focus-visible {
     outline: none;
-    box-shadow: var(--focus-ring);
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px #60a5fa;
   }
 }
 
@@ -82,7 +90,7 @@
     padding-right: max(1rem, env(safe-area-inset-right));
   }
 
-  /* Reserva espacio para la barra nativa móvil (h-14) + mini-player flotante (h-[54px] + mb-2) */
+  /* Reserva espacio para barra inferior móvil (h-14) + mini-preview flotante (54px + 8px) */
   .pb-dock {
     padding-bottom: calc(8.75rem + env(safe-area-inset-bottom));
   }
@@ -92,10 +100,10 @@
     }
   }
 
-  /* Viewport exacto del Timer descontando header móvil (3.25rem + 1px) y tab bar (3.5rem + 1px) */
+  /* Viewport exacto del Timer descontando header (3.5rem + 1px) y tab bar móvil (3.5rem + 1px) */
   .h-timer-viewport {
     min-height: calc(
-      100dvh - 6.75rem - 2px - env(safe-area-inset-top) -
+      100dvh - 7rem - 2px - env(safe-area-inset-top) -
         env(safe-area-inset-bottom)
     );
   }
@@ -117,17 +125,12 @@
     max-height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
   }
 
-  /* Offset para elementos sticky bajo el header (52px móvil / 56px desktop + notch) */
+  /* Offset para elementos sticky bajo el header h-14 (56px + notch) */
   .top-header {
-    top: calc(3.25rem + env(safe-area-inset-top));
-  }
-  @media (min-width: 1024px) {
-    .top-header {
-      top: calc(3.5rem + env(safe-area-inset-top));
-    }
+    top: calc(3.5rem + env(safe-area-inset-top));
   }
 
-  /* Scroll horizontal sin barra visible (chips, secuencias, barra de utilidades) */
+  /* Scroll horizontal sin barra visible */
   .no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;

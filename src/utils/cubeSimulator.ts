@@ -538,7 +538,7 @@ export interface SimulatedCaseView {
   pllArrows: PllArrow[];
 }
 
-const MAX_SIMULATION_CACHE_SIZE = 1200;
+const MAX_SIMULATION_CACHE_SIZE = 500;
 const preStateCache = new Map<string, SimulatedCaseView>();
 
 /**
