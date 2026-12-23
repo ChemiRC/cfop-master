@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
   BookOpen,
   Compass,
   Layers,
@@ -26,9 +25,16 @@ import {
 import { NotationModule } from './components/NotationModule';
 import { PracticeTrainerModal } from './components/PracticeTrainerModal';
 import { TimerModule } from './components/TimerModule';
+import {
+  Segmented,
+  ToggleChip,
+  btnSecondary,
+  type SegmentOption,
+} from './components/ui/controls';
 import { useCaseMastery } from './hooks/useCaseMastery';
 import type {
   ActiveSelection,
+  CaseMastery,
   CfopCase,
   CfopStage,
   CfopSubStage,
@@ -202,6 +208,20 @@ const CFOP_SUB_STAGE_ITEMS: SubStageConfig<CfopSubStage>[] = [
   },
 ];
 
+function toSegmentOptions<T extends LearningStage>(
+  items: SubStageConfig<T>[]
+): SegmentOption<T>[] {
+  return items.map((item) => ({
+    value: item.id,
+    label: item.label,
+    count: item.count,
+    dotClass: item.dotClass,
+  }));
+}
+
+const GUIDE_SUB_STAGE_OPTIONS = toSegmentOptions(GUIDE_SUB_STAGE_ITEMS);
+const CFOP_SUB_STAGE_OPTIONS = toSegmentOptions(CFOP_SUB_STAGE_ITEMS);
+
 function isDesktop(): boolean {
   return (
     typeof window !== 'undefined' && window.matchMedia(DESKTOP_QUERY).matches
@@ -291,10 +311,6 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const toggleTopFace = useCallback(() => {
-    setTopFace((prev) => (prev === 'yellow' ? 'white' : 'yellow'));
-  }, []);
-
   const [selection, setSelection] = useState<ActiveSelection>(() => {
     const initialCase = CASES_BY_STAGE.F2L[0] ?? CFOP_CASES[0];
     lastStageCaseIdsRef.current[initialCase.stage] = initialCase.id;
@@ -361,7 +377,6 @@ export const App: React.FC = () => {
 
   const handleGuideStageChange = useCallback(
     (stage: GuideSubStage) => {
-      triggerHaptic('selection');
       setActiveGuideStage(stage);
       setIsSheetOpen(false);
       scrollCatalogTop('smooth');
@@ -379,7 +394,6 @@ export const App: React.FC = () => {
 
   const handleCfopStageChange = useCallback(
     (stage: CfopSubStage) => {
-      triggerHaptic('selection');
       setActiveCfopStage(stage);
       setIsSheetOpen(false);
       scrollCatalogTop('smooth');
@@ -495,28 +509,6 @@ export const App: React.FC = () => {
     []
   );
 
-  const headerMetric = useMemo(() => {
-    if (activeSection === 'Timer') return 'WCA 3×3';
-    if (activeSection === 'Notation') {
-      const idx =
-        Math.max(
-          0,
-          notationDeck.findIndex((entry) => entry.id === selection.id)
-        ) + 1;
-      return `${idx}/${notationDeck.length}`;
-    }
-    const stageCases = CASES_BY_STAGE[activeCatalogStage];
-    const idx =
-      Math.max(0, stageCases.findIndex((c) => c.id === selection.id)) + 1;
-    const label =
-      activeCatalogStage === 'Principiante'
-        ? 'PRIN'
-        : activeCatalogStage === 'Reducido'
-        ? 'RED'
-        : activeCatalogStage;
-    return `${idx}/${stageCases.length} ${label}`;
-  }, [activeCatalogStage, activeSection, notationDeck, selection.id]);
-
   const dockPreviewStage: VisualStage =
     selection.visualStage ??
     (selection.stage === 'Notation' ||
@@ -538,9 +530,12 @@ export const App: React.FC = () => {
   const isSelectionLearningCase =
     selection.stage !== 'Notation' && selection.stage !== 'Timer';
 
-  const handleCycleSelectedMastery = useCallback(() => {
-    cycleMastery(selection.id);
-  }, [cycleMastery, selection.id]);
+  const handleSetSelectedMastery = useCallback(
+    (status: CaseMastery) => {
+      setMastery(selection.id, status);
+    },
+    [setMastery, selection.id]
+  );
 
   const viewerNavigation = useMemo<CubeViewerNavigation | undefined>(() => {
     if (isTimerTab) return undefined;
@@ -703,7 +698,7 @@ export const App: React.FC = () => {
             })}
           </nav>
 
-          {/* Controles rápidos de la derecha */}
+          {/* Controles globales: preferencias que afectan catálogo + visor */}
           <div className="flex shrink-0 items-center gap-2">
             {!isTimerTab && (
               <>
@@ -712,52 +707,27 @@ export const App: React.FC = () => {
                   onClick={toggleViewerSide}
                   title={
                     viewerSide === 'right'
-                      ? 'Mover Visor 3D a la izquierda'
-                      : 'Mover Visor 3D a la derecha'
+                      ? 'Mover el visor 3D a la izquierda'
+                      : 'Mover el visor 3D a la derecha'
                   }
-                  aria-label={
-                    viewerSide === 'right'
-                      ? 'Mover Visor 3D a la izquierda'
-                      : 'Mover Visor 3D a la derecha'
-                  }
-                  className="hidden h-8 items-center justify-center gap-1.5 rounded-md border border-subtle bg-surface px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:inline-flex"
+                  className={`${btnSecondary('md')} hidden lg:inline-flex`}
                 >
                   {viewerSide === 'right' ? (
                     <PanelLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
                   ) : (
                     <PanelRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                   )}
-                  <span aria-hidden="true">⇄</span>
+                  <span>Visor {viewerSide === 'right' ? 'a la izq.' : 'a la der.'}</span>
                 </button>
 
-                <button
-                  type="button"
+                <ToggleChip
+                  pressed={isLeftyMode}
                   onClick={toggleLeftyMode}
-                  aria-pressed={isLeftyMode}
-                  title={
-                    isLeftyMode
-                      ? 'Espejo Zurdo activo en toda la aplicación'
-                      : 'Activar espejo Zurdo global (L↔R)'
-                  }
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
-                    isLeftyMode
-                      ? 'border-strong bg-elevated text-ink-primary shadow-rim'
-                      : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
-                  }`}
-                >
-                  <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>{isLeftyMode ? 'Zurdo' : 'Espejo'}</span>
-                </button>
+                  label="Espejo L↔R"
+                  title="Modo zurdo: refleja todos los algoritmos (M)"
+                />
               </>
             )}
-
-            <span
-              translate="no"
-              className="font-mono text-xs tabular-nums text-ink-muted"
-              aria-label="Indicador actual"
-            >
-              {headerMetric}
-            </span>
           </div>
         </div>
       </header>
@@ -792,73 +762,27 @@ export const App: React.FC = () => {
               ) : (
                 <>
                   {activeSection === 'Aprender' && (
-                    <nav
-                      aria-label="Guías de aprendizaje móvil"
-                      className="mb-3 grid grid-cols-2 gap-1 rounded-lg border border-subtle bg-surface p-1 lg:hidden"
-                    >
-                      {GUIDE_SUB_STAGE_ITEMS.map((sub) => {
-                        const isActive = activeGuideStage === sub.id;
-                        return (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            onClick={() => handleGuideStageChange(sub.id)}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs transition-colors duration-150 ease-expo-out ${
-                              isActive
-                                ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                                : 'border-transparent font-medium text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                            }`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${sub.dotClass}`}
-                            />
-                            <span className="whitespace-nowrap">
-                              {sub.label}
-                            </span>
-                            <span className="font-mono text-[11px] tabular-nums leading-none text-ink-muted">
-                              {sub.count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </nav>
+                    <Segmented
+                      ariaLabel="Guías de aprendizaje"
+                      fill
+                      size="lg"
+                      options={GUIDE_SUB_STAGE_OPTIONS}
+                      value={activeGuideStage}
+                      onChange={handleGuideStageChange}
+                      className="mb-3 lg:hidden"
+                    />
                   )}
 
                   {activeSection === 'CFOP' && (
-                    <nav
-                      aria-label="Etapas CFOP móvil"
-                      className="mb-3 grid grid-cols-4 gap-1 rounded-lg border border-subtle bg-surface p-1 lg:hidden"
-                    >
-                      {CFOP_SUB_STAGE_ITEMS.map((sub) => {
-                        const isActive = activeCfopStage === sub.id;
-                        return (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            onClick={() => handleCfopStageChange(sub.id)}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`inline-flex h-10 items-center justify-center gap-1 rounded-md border px-1 text-xs transition-colors duration-150 ease-expo-out sm:gap-1.5 sm:px-2 ${
-                              isActive
-                                ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                                : 'border-transparent font-medium text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                            }`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${sub.dotClass}`}
-                            />
-                            <span className="whitespace-nowrap">
-                              {sub.label}
-                            </span>
-                            <span className="font-mono text-[11px] tabular-nums leading-none text-ink-muted">
-                              {sub.count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </nav>
+                    <Segmented
+                      ariaLabel="Etapas CFOP"
+                      fill
+                      size="lg"
+                      options={CFOP_SUB_STAGE_OPTIONS}
+                      value={activeCfopStage}
+                      onChange={handleCfopStageChange}
+                      className="mb-3 lg:hidden"
+                    />
                   )}
 
                   <CfopCatalogModule
@@ -873,71 +797,23 @@ export const App: React.FC = () => {
                     onFilteredCasesChange={setFilteredCatalogCases}
                     desktopStickySlot={
                       activeSection === 'Aprender' ? (
-                        <nav
-                          aria-label="Guías de aprendizaje"
-                          className="grid grid-cols-2 gap-1 rounded-md border border-subtle bg-canvas p-1"
-                        >
-                          {GUIDE_SUB_STAGE_ITEMS.map((sub) => {
-                            const isActive = activeGuideStage === sub.id;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => handleGuideStageChange(sub.id)}
-                                aria-current={isActive ? 'page' : undefined}
-                                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] border px-2 text-xs transition-colors duration-150 ease-expo-out ${
-                                  isActive
-                                    ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                                    : 'border-transparent font-medium text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                                }`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${sub.dotClass}`}
-                                />
-                                <span className="whitespace-nowrap">
-                                  {sub.label}
-                                </span>
-                                <span className="font-mono text-[11px] tabular-nums leading-none text-ink-muted">
-                                  {sub.count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </nav>
+                        <Segmented
+                          ariaLabel="Guías de aprendizaje"
+                          fill
+                          size="sm"
+                          options={GUIDE_SUB_STAGE_OPTIONS}
+                          value={activeGuideStage}
+                          onChange={handleGuideStageChange}
+                        />
                       ) : activeSection === 'CFOP' ? (
-                        <nav
-                          aria-label="Etapas CFOP"
-                          className="grid grid-cols-4 gap-1 rounded-md border border-subtle bg-canvas p-1"
-                        >
-                          {CFOP_SUB_STAGE_ITEMS.map((sub) => {
-                            const isActive = activeCfopStage === sub.id;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => handleCfopStageChange(sub.id)}
-                                aria-current={isActive ? 'page' : undefined}
-                                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] border px-2 text-xs transition-colors duration-150 ease-expo-out ${
-                                  isActive
-                                    ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                                    : 'border-transparent font-medium text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                                }`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${sub.dotClass}`}
-                                />
-                                <span className="whitespace-nowrap">
-                                  {sub.label}
-                                </span>
-                                <span className="font-mono text-[11px] tabular-nums leading-none text-ink-muted">
-                                  {sub.count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </nav>
+                        <Segmented
+                          ariaLabel="Etapas CFOP"
+                          fill
+                          size="sm"
+                          options={CFOP_SUB_STAGE_OPTIONS}
+                          value={activeCfopStage}
+                          onChange={handleCfopStageChange}
+                        />
                       ) : undefined
                     }
                   />
@@ -1015,16 +891,16 @@ export const App: React.FC = () => {
             <CubeViewer
               selection={selection}
               isLeftyGlobal={isLeftyMode}
-              onToggleLeftyGlobal={toggleLeftyMode}
+              onToggleMirror={toggleLeftyMode}
               shortcutsEnabled={!isTimerTab && practiceSession === null}
               topFace={topFace}
-              onToggleTopFace={toggleTopFace}
+              onSetTopFace={setTopFace}
               navigation={viewerNavigation}
               mastery={
                 isSelectionLearningCase ? getMastery(selection.id) : undefined
               }
-              onCycleMastery={
-                isSelectionLearningCase ? handleCycleSelectedMastery : undefined
+              onSetMastery={
+                isSelectionLearningCase ? handleSetSelectedMastery : undefined
               }
             />
           </div>

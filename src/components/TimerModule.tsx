@@ -5,6 +5,12 @@ import {
   type FaceCode,
 } from '../utils/cubeSimulator';
 import { triggerHaptic } from '../utils/haptics';
+import {
+  Kbd,
+  ToggleChip,
+  btnSecondary,
+  sectionLabel,
+} from './ui/controls';
 
 type TimerPhase = 'idle' | 'countdown' | 'ready' | 'running' | 'stopped';
 
@@ -407,7 +413,7 @@ export const TimerModule: React.FC = () => {
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeave}
-      className={`timer-surface h-timer-viewport relative flex w-full flex-1 flex-col justify-between overflow-hidden px-4 py-6 transition-colors duration-150 ease-expo-out sm:px-8 sm:py-8 ${
+      className={`timer-surface h-timer-viewport relative flex w-full flex-1 flex-col justify-between overflow-hidden px-4 py-4 transition-colors duration-150 ease-expo-out sm:px-8 sm:py-8 ${
         isReady
           ? 'bg-status-mastered/[0.03]'
           : isCountdown
@@ -439,33 +445,24 @@ export const TimerModule: React.FC = () => {
             type="button"
             onClick={handleRefreshScramble}
             aria-label="Generar nuevo scramble WCA"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-subtle bg-surface px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
+            className={btnSecondary('sm')}
           >
             <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
             <span>Nuevo scramble</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('selection');
-              setShowScrambleNet((prev) => !prev);
-            }}
-            aria-pressed={showScrambleNet}
-            aria-label={
+          <ToggleChip
+            size="sm"
+            pressed={showScrambleNet}
+            onClick={() => setShowScrambleNet((prev) => !prev)}
+            icon={<Grid3X3 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />}
+            label="Red 2D"
+            ariaLabel={
               showScrambleNet
                 ? 'Ocultar vista previa 2D del scramble'
                 : 'Mostrar vista previa 2D del scramble'
             }
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
-              showScrambleNet
-                ? 'border-strong bg-elevated text-ink-primary shadow-rim'
-                : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
-            }`}
-          >
-            <Grid3X3 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span>{showScrambleNet ? 'Ocultar red 2D' : 'Ver red 2D'}</span>
-          </button>
+          />
         </div>
 
         {/* Vista previa 2D desplegada WCA sin estado (inline en móvil, esquina inf-der en desktop) */}
@@ -519,7 +516,7 @@ export const TimerModule: React.FC = () => {
                 );
               })}
             </svg>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            <span className={sectionLabel}>
               WCA · U Blanca · F Verde
             </span>
           </div>
@@ -595,9 +592,7 @@ export const TimerModule: React.FC = () => {
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Reiniciar a 0.00</span>
-            <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary lg:inline">
-              R
-            </kbd>
+            <Kbd className="hidden lg:inline">R</Kbd>
           </button>
         </div>
       </div>
@@ -611,9 +606,7 @@ export const TimerModule: React.FC = () => {
         {/* Indicaciones Desktop */}
         <div className="hidden flex-wrap items-center justify-center gap-4 lg:flex">
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded-[4px] border border-default bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary">
-              Espacio
-            </kbd>
+            <Kbd>Espacio</Kbd>
             <span>Mantener (3 → 2 → 1 → 0 verde)</span>
           </span>
           <span className="text-ink-disabled">|</span>

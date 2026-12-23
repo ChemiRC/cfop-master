@@ -5,11 +5,9 @@ import {
   CircleDot,
   Copy,
   Eye,
-  EyeOff,
   Lightbulb,
   Play,
   RotateCcw,
-  RotateCw,
   Shuffle,
   X,
 } from 'lucide-react';
@@ -27,6 +25,13 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import { AlgNotationBadges } from './AlgNotationBadges';
 import { Cube2DPreview } from './Cube2DPreview';
+import {
+  Kbd,
+  ToggleChip,
+  btnPrimary,
+  btnSecondary,
+  sectionLabel,
+} from './ui/controls';
 
 interface PracticeTrainerModalProps {
   cases: CfopCase[];
@@ -157,7 +162,6 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   const [missedIds, setMissedIds] = useState<Set<string>>(() => new Set());
 
   const handleToggleShowSetup = useCallback(() => {
-    triggerHaptic('selection');
     setShowSetup((prev) => {
       const next = !prev;
       try {
@@ -170,7 +174,6 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
   }, []);
 
   const handleToggleRandomAuf = useCallback(() => {
-    triggerHaptic('selection');
     setRandomAufEnabled((prev) => {
       const next = !prev;
       try {
@@ -322,6 +325,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
       if (e.key === 's' || e.key === 'S') {
         e.preventDefault();
+        triggerHaptic('selection');
         handleToggleShowSetup();
         return;
       }
@@ -404,31 +408,20 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
 
           <div className="flex shrink-0 items-center gap-1.5">
             {supportsLastLayerAuf && (
-              <button
-                type="button"
+              <ToggleChip
+                size="sm"
+                pressed={randomAufEnabled}
                 onClick={handleToggleRandomAuf}
-                aria-pressed={randomAufEnabled}
+                label="Random AUF"
                 title="Rotar aleatoriamente 0°/90°/180°/270° cada diagrama OLL/PLL"
-                className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
-                  randomAufEnabled
-                    ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                    : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
-                }`}
-              >
-                <RotateCw
-                  className="h-3.5 w-3.5 shrink-0"
-                  strokeWidth={1.75}
-                />
-                <span className="hidden sm:inline">Random AUF</span>
-                <span className="sm:hidden">AUF</span>
-              </button>
+              />
             )}
             <button
               type="button"
               onClick={handleShuffleDeck}
               title="Mezclar tarjetas"
               aria-label="Mezclar tarjetas"
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-subtle bg-elevated px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
+              className={btnSecondary('sm')}
             >
               <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span className="hidden sm:inline">Mezclar</span>
@@ -440,7 +433,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 onClose();
               }}
               aria-label="Cerrar entrenador"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-subtle bg-elevated text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-subtle bg-surface text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:h-7 lg:w-7"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -514,7 +507,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               <button
                 type="button"
                 onClick={handleShuffleDeck}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-cta px-4 text-sm font-semibold text-cta-ink transition-colors duration-150 ease-expo-out hover:bg-cta-hover"
+                className={`${btnPrimary} h-12 w-full`}
               >
                 <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
                 <span>Otra ronda completa</span>
@@ -584,28 +577,21 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                 </div>
               </div>
 
-              {/* Controles de apoyo sin spoiler: Setup siempre visible (persistente) + Pista */}
+              {/* Controles de apoyo sin spoiler: Setup visible (persistente) + Pista */}
               <div className="flex w-full max-w-md items-center justify-center gap-2">
-                <button
-                  type="button"
+                <ToggleChip
+                  size="lg"
+                  pressed={showSetup}
                   onClick={handleToggleShowSetup}
-                  aria-pressed={showSetup}
-                  className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-xs font-medium transition-colors duration-150 ease-expo-out ${
-                    showSetup
-                      ? 'border-strong bg-elevated text-ink-primary shadow-rim'
-                      : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
-                  }`}
-                >
-                  {showSetup ? (
-                    <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  ) : (
-                    <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  )}
-                  <span>Setup siempre visible</span>
-                  <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary lg:inline">
-                    S
-                  </kbd>
-                </button>
+                  title="Mostrar u ocultar el setup inverso en todas las tarjetas (S)"
+                  label={
+                    <span className="inline-flex items-center gap-1.5">
+                      <span>Setup visible</span>
+                      <Kbd className="hidden lg:inline">S</Kbd>
+                    </span>
+                  }
+                  className="flex-1 justify-center"
+                />
 
                 {!isRevealed && (
                   <button
@@ -615,7 +601,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       setShowHint((prev) => !prev);
                     }}
                     aria-expanded={showHint}
-                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-xs font-medium transition-colors duration-150 ease-expo-out ${
+                    className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150 ease-expo-out lg:h-8 ${
                       showHint
                         ? 'border-strong bg-elevated text-ink-primary shadow-rim'
                         : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
@@ -623,9 +609,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                   >
                     <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Pista</span>
-                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 text-[10px] leading-none text-ink-secondary lg:inline">
-                      H
-                    </kbd>
+                    <Kbd className="hidden lg:inline">H</Kbd>
                   </button>
                 )}
               </div>
@@ -634,7 +618,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
               {showSetup && (
                 <div className="mt-3 flex w-full max-w-md items-center justify-between gap-2.5 rounded-lg border border-subtle bg-elevated px-3.5 py-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+                    <div className={sectionLabel}>
                       Setup (inverso desde resuelto)
                     </div>
                     <p
@@ -648,7 +632,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     type="button"
                     onClick={() => handleCopy(setupAlg, 'setup')}
                     aria-label="Copiar setup inverso"
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-subtle bg-surface px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
+                    className={btnSecondary('sm')}
                   >
                     {copiedKey === 'setup' ? (
                       <Check
@@ -785,7 +769,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                     triggerHaptic('light');
                     setIsRevealed(true);
                   }}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-cta px-4 text-sm font-semibold text-cta-ink transition-colors duration-150 ease-expo-out hover:bg-cta-hover"
+                  className={`${btnPrimary} h-12 w-full`}
                 >
                   <Eye className="h-4 w-4" strokeWidth={1.75} />
                   <span>Mostrar algoritmo</span>
@@ -805,9 +789,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       strokeWidth={1.75}
                     />
                     <span>Repasar</span>
-                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary lg:inline">
-                      1 / ←
-                    </kbd>
+                    <Kbd className="hidden lg:inline">1 / ←</Kbd>
                   </button>
                   <button
                     type="button"
@@ -819,9 +801,7 @@ export const PracticeTrainerModal: React.FC<PracticeTrainerModalProps> = ({
                       strokeWidth={1.75}
                     />
                     <span>¡Lo domino!</span>
-                    <kbd className="hidden rounded-[4px] border border-default bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary lg:inline">
-                      2 / →
-                    </kbd>
+                    <Kbd className="hidden lg:inline">2 / →</Kbd>
                   </button>
                 </div>
               )}

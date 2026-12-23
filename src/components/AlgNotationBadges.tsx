@@ -17,6 +17,14 @@ interface AlgNotationBadgesProps {
   autoScroll?: boolean;
 }
 
+/**
+ * Lectura periférica limpia para speedcubing:
+ * - Normal: tinta primaria (#EDEDEF)
+ * - Prima ('): arena cálida desaturada (#E6C17A)
+ * - Doble (2): cielo suave desaturado (#7DD3FC)
+ * - Wide (r, u, f): cursiva limpia sin micro-cajas que compitan con los triggers
+ * - Rotación (x, y, z): cursiva atenuada como pausa de re-agarre
+ */
 function getMoveTokenClasses(
   move: string,
   isActive: boolean,
@@ -27,7 +35,13 @@ function getMoveTokenClasses(
   if (isActive) {
     return `${
       style.isWideOrRotation ? 'italic ' : ''
-    }rounded-[4px] bg-cta px-1.5 py-0.5 font-semibold text-cta-ink`;
+    }rounded-[4px] bg-cta px-1 font-semibold text-cta-ink`;
+  }
+  if (isDone) {
+    return `${style.isWideOrRotation ? 'italic ' : ''}text-status-mastered`;
+  }
+  if (style.isRotation) {
+    return 'italic text-ink-muted';
   }
 
   let colorClass = 'text-ink-primary';
@@ -37,21 +51,13 @@ function getMoveTokenClasses(
     colorClass = 'text-alg-prime font-medium';
   }
 
-  if (isDone) {
-    colorClass = 'text-status-mastered';
-  }
-
-  if (style.isWideOrRotation) {
-    return `italic rounded-[4px] bg-white/[0.05] px-1 ${colorClass}`;
-  }
-
-  return colorClass;
+  return style.isWideOrRotation ? `italic ${colorClass}` : colorClass;
 }
 
 /**
  * Renderiza notación WCA en font-mono tabular-nums con chunking cognitivo silencioso:
  * 1) Triggers agrupados en cápsulas tonales sutiles (sin paréntesis ni subrayados)
- * 2) Paleta desaturada por tipo de giro (normal, prima, doble, wide/rotación)
+ * 2) Diferenciación periférica contenida (normal / prima / doble / wide / rotación)
  * 3) Modo Karaoke interactivo con tokens amplios en móvil y auto-scroll horizontal
  */
 export const AlgNotationBadges: React.FC<AlgNotationBadgesProps> = React.memo(

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import 'cubing/twisty';
 import {
-  ArrowLeftRight,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -10,10 +9,7 @@ import {
   Circle,
   CircleDot,
   Copy,
-  Eye,
-  EyeOff,
   ExternalLink,
-  Layers,
   Pause,
   Play,
   Repeat,
@@ -39,6 +35,15 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import { AlgNotationBadges } from './AlgNotationBadges';
 import { Cube2DPreview } from './Cube2DPreview';
+import {
+  Kbd,
+  Segmented,
+  ToggleChip,
+  btnPrimary,
+  btnSecondary,
+  sectionLabel,
+  type SegmentOption,
+} from './ui/controls';
 
 export interface CubeViewerNavigation {
   currentIndex: number;
@@ -51,19 +56,20 @@ export interface CubeViewerNavigation {
 
 interface CubeViewerProps {
   selection: ActiveSelection;
+  /** Espejo L↔R global (modo zurdo). Única fuente de verdad: vive en App. */
   isLeftyGlobal?: boolean;
-  /** Sincroniza el espejo L↔R del visor directamente con el estado global */
-  onToggleLeftyGlobal?: () => void;
-  /** Estado de dominio del caso actual (Nuevo / Practicando / Dominado) */
+  /** Atajo de teclado M: alterna el espejo global */
+  onToggleMirror?: () => void;
+  /** Estado de dominio del caso actual */
   mastery?: CaseMastery;
-  onCycleMastery?: () => void;
+  onSetMastery?: (status: CaseMastery) => void;
   /** Navegación continua Anterior / Siguiente sobre la lista filtrada activa */
   navigation?: CubeViewerNavigation;
-  /** Desactiva atajos de teclado globales (ej. cuando la pestaña Timer está activa) */
+  /** Desactiva atajos de teclado globales (Timer, modal de práctica) */
   shortcutsEnabled?: boolean;
-  /** Orientación del cubo: cara superior Amarilla (por defecto, z2) o Blanca */
+  /** Orientación del cubo: Amarilla arriba (por defecto, z2) o Blanca */
   topFace?: TopFaceColor;
-  onToggleTopFace?: () => void;
+  onSetTopFace?: (face: TopFaceColor) => void;
 }
 
 /**
@@ -103,76 +109,103 @@ const SPEED_SEGMENTS = [
 
 const VALID_SPEEDS: readonly number[] = SPEED_SEGMENTS.map((s) => s.value);
 
+const SPEED_OPTIONS: SegmentOption<string>[] = SPEED_SEGMENTS.map((s) => ({
+  value: String(s.value),
+  label: s.label,
+  mono: true,
+}));
+
 type CameraPreset = 'right' | 'left' | 'top';
 
 const CAMERA_PRESETS: Record<
   CameraPreset,
-  { short: string; label: string; lat: number; lon: number }
+  { label: string; lat: number; lon: number }
 > = {
-  right: { short: 'DER', label: 'Vista derecha', lat: 32, lon: 32 },
-  left: { short: 'IZQ', label: 'Vista izquierda', lat: 32, lon: -32 },
-  top: { short: 'SUP', label: 'Vista superior', lat: 58, lon: 20 },
+  right: { label: 'Derecha', lat: 32, lon: 32 },
+  left: { label: 'Izquierda', lat: 32, lon: -32 },
+  top: { label: 'Superior', lat: 58, lon: 20 },
 };
 
-const STAGE_ACCENTS: Record<
-  CfopStage,
-  { label: string; dotClass: string; textClass: string }
-> = {
-  Notation: {
-    label: 'WCA',
-    dotClass: 'bg-ink-primary',
-    textClass: 'text-ink-primary',
+const CAMERA_OPTIONS: SegmentOption<CameraPreset>[] = (
+  ['right', 'left', 'top'] as const
+).map((preset) => ({
+  value: preset,
+  label: CAMERA_PRESETS[preset].label,
+  ariaLabel: `Cámara ${CAMERA_PRESETS[preset].label.toLowerCase()}`,
+}));
+
+const VIEW_OPTIONS: SegmentOption<'3D' | '2D'>[] = [
+  { value: '3D', label: '3D', mono: true },
+  { value: '2D', label: '2D', mono: true },
+];
+
+const TOP_FACE_OPTIONS: SegmentOption<TopFaceColor>[] = [
+  {
+    value: 'yellow',
+    label: 'Amarilla',
+    ariaLabel: 'Cara amarilla arriba',
+    icon: (
+      <span
+        aria-hidden="true"
+        className="h-2.5 w-2.5 shrink-0 rounded-[2px] border border-black/40 bg-[#EAB308]"
+      />
+    ),
   },
-  Principiante: {
-    label: 'PRINCIPIANTE',
-    dotClass: 'bg-accent-principiante',
-    textClass: 'text-accent-principiante',
+  {
+    value: 'white',
+    label: 'Blanca',
+    ariaLabel: 'Cara blanca arriba',
+    icon: (
+      <span
+        aria-hidden="true"
+        className="h-2.5 w-2.5 shrink-0 rounded-[2px] border border-black/30 bg-[#FAFAFA]"
+      />
+    ),
   },
-  Reducido: {
-    label: 'REDUCIDO',
-    dotClass: 'bg-accent-reducido',
-    textClass: 'text-accent-reducido',
+];
+
+const MASTERY_OPTIONS: SegmentOption<CaseMastery>[] = [
+  {
+    value: 'unlearned',
+    label: 'Nuevo',
+    ariaLabel: 'Estado: Por aprender',
+    icon: <Circle className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />,
   },
-  Cross: {
-    label: 'CROSS',
-    dotClass: 'bg-accent-cross',
-    textClass: 'text-accent-cross',
+  {
+    value: 'practicing',
+    label: 'Practicando',
+    icon: (
+      <CircleDot
+        className="h-3.5 w-3.5 shrink-0 text-status-practicing"
+        strokeWidth={1.75}
+      />
+    ),
   },
-  F2L: {
-    label: 'F2L',
-    dotClass: 'bg-accent-f2l',
-    textClass: 'text-accent-f2l',
+  {
+    value: 'mastered',
+    label: 'Dominado',
+    icon: (
+      <CheckCircle2
+        className="h-3.5 w-3.5 shrink-0 text-status-mastered"
+        strokeWidth={1.75}
+      />
+    ),
   },
-  OLL: {
-    label: 'OLL',
-    dotClass: 'bg-accent-oll',
-    textClass: 'text-accent-oll',
-  },
-  PLL: {
-    label: 'PLL',
-    dotClass: 'bg-accent-pll',
-    textClass: 'text-accent-pll',
-  },
-  Timer: {
-    label: 'TIMER',
-    dotClass: 'bg-ink-primary',
-    textClass: 'text-ink-primary',
-  },
+];
+
+const STAGE_TEXT_CLASS: Record<CfopStage, string> = {
+  Notation: 'text-ink-primary',
+  Principiante: 'text-accent-principiante',
+  Reducido: 'text-accent-reducido',
+  Cross: 'text-accent-cross',
+  F2L: 'text-accent-f2l',
+  OLL: 'text-accent-oll',
+  PLL: 'text-accent-pll',
+  Timer: 'text-ink-primary',
 };
 
-const CTRL_BTN =
+const TRANSPORT_BTN =
   'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-default bg-elevated text-ink-secondary shadow-rim transition-colors duration-150 ease-expo-out hover:border-strong hover:bg-hover hover:text-ink-primary disabled:cursor-not-allowed disabled:text-ink-disabled disabled:opacity-50 lg:h-9 lg:w-9';
-
-const UTILITY_CHIP_BASE =
-  'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out lg:h-7 lg:px-2';
-
-function utilityChipClass(active: boolean): string {
-  return `${UTILITY_CHIP_BASE} ${
-    active
-      ? 'border-strong bg-elevated text-ink-primary shadow-rim'
-      : 'border-subtle bg-surface text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary'
-  }`;
-}
 
 const IsolatedTwistyHost = React.memo(
   React.forwardRef<HTMLDivElement, { hidden?: boolean }>(({ hidden }, ref) => (
@@ -201,14 +234,14 @@ function loadInitialShowSetup(): boolean {
 
 export const CubeViewer: React.FC<CubeViewerProps> = ({
   selection,
-  isLeftyGlobal,
-  onToggleLeftyGlobal,
+  isLeftyGlobal = false,
+  onToggleMirror,
   mastery,
-  onCycleMastery,
+  onSetMastery,
   navigation,
   shortcutsEnabled = true,
   topFace,
-  onToggleTopFace,
+  onSetTopFace,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<TwistyPlayerElement | null>(null);
@@ -219,14 +252,13 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   const [internalTopFace, setInternalTopFace] =
     useState<TopFaceColor>('yellow');
   const effectiveTopFace: TopFaceColor = topFace ?? internalTopFace;
-  const handleToggleOrientation = useCallback(() => {
-    triggerHaptic('selection');
-    if (onToggleTopFace) {
-      onToggleTopFace();
-    } else {
-      setInternalTopFace((prev) => (prev === 'yellow' ? 'white' : 'yellow'));
-    }
-  }, [onToggleTopFace]);
+  const handleSetTopFace = useCallback(
+    (face: TopFaceColor) => {
+      if (onSetTopFace) onSetTopFace(face);
+      else setInternalTopFace(face);
+    },
+    [onSetTopFace]
+  );
 
   const [playerReady, setPlayerReady] = useState<boolean>(false);
   const [initTimedOut, setInitTimedOut] = useState<boolean>(false);
@@ -242,7 +274,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     return 1;
   });
 
-  // Auto-Play persistente (activo por defecto en desktop)
+  // Auto-play persistente (activo por defecto en desktop)
   const [autoPlayEnabled, setAutoPlayEnabled] = useState<boolean>(() => {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -262,7 +294,6 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   });
 
   const handleToggleAutoPlay = useCallback(() => {
-    triggerHaptic('selection');
     setAutoPlayEnabled((prev) => {
       const next = !prev;
       try {
@@ -274,7 +305,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     });
   }, []);
 
-  // Setup inverso visible por defecto y persistente entre cambios de caso
+  // Setup inverso visible por defecto y persistente entre casos
   const [showSetup, setShowSetup] = useState<boolean>(loadInitialShowSetup);
 
   const handleToggleSetup = useCallback(() => {
@@ -294,12 +325,12 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>(
     isLeftyGlobal ? 'left' : 'right'
   );
-  const [internalMirrored, setInternalMirrored] = useState<boolean>(
-    Boolean(isLeftyGlobal)
-  );
-  const isMirrored = onToggleLeftyGlobal
-    ? Boolean(isLeftyGlobal)
-    : internalMirrored;
+  const isMirrored = isLeftyGlobal;
+
+  // La cámara acompaña al espejo global (zurdos ven el slot FL de frente)
+  useEffect(() => {
+    setCameraPreset(isLeftyGlobal ? 'left' : 'right');
+  }, [isLeftyGlobal]);
 
   const [selectedAlgIndex, setSelectedAlgIndex] = useState<number>(0);
   const [forceFullStickering, setForceFullStickering] = useState<boolean>(false);
@@ -330,14 +361,8 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!onToggleLeftyGlobal) {
-      setInternalMirrored(Boolean(isLeftyGlobal));
-    }
     setSelectedAlgIndex(0);
     setForceFullStickering(false);
-  }, [selection.id, isLeftyGlobal, onToggleLeftyGlobal]);
-
-  useEffect(() => {
     clearLoopTimer();
     setIsLooping(false);
   }, [selection.id, clearLoopTimer]);
@@ -346,6 +371,18 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     const raw = [selection.alg, ...selection.altAlgs].filter(Boolean);
     return Array.from(new Set(raw));
   }, [selection.alg, selection.altAlgs]);
+
+  const variantOptions = useMemo<SegmentOption<string>[]>(
+    () =>
+      availableAlgs.map((algVariant, idx) => ({
+        value: String(idx),
+        label:
+          selection.altAlgLabels?.[idx] ??
+          (idx === 0 ? 'Principal' : `Alt ${idx}`),
+        title: isMirrored ? mirrorAlgLR(algVariant) : algVariant,
+      })),
+    [availableAlgs, isMirrored, selection.altAlgLabels]
+  );
 
   const baseAlg = availableAlgs[selectedAlgIndex] ?? selection.alg;
   const effectiveAlg = useMemo(
@@ -717,17 +754,6 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     if (!atStart) stepPlayer(-1);
   }, [atStart, stepPlayer]);
 
-  const handleToggleMirror = useCallback(() => {
-    const next = !isMirrored;
-    setCameraPreset(next ? 'left' : 'right');
-    if (onToggleLeftyGlobal) {
-      onToggleLeftyGlobal();
-    } else {
-      triggerHaptic('selection');
-      setInternalMirrored(next);
-    }
-  }, [isMirrored, onToggleLeftyGlobal]);
-
   const handleAdjustSpeed = useCallback((delta: -1 | 1) => {
     setTempoScale((prev) => {
       const idx = SPEED_SEGMENTS.findIndex(
@@ -743,7 +769,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     });
   }, []);
 
-  // Atajos de teclado Pro: Space, ←/→, ↑/↓ (K/J), L, R, M, S, [/]
+  // Atajos de teclado: Espacio, ←/→, ↑/↓ (K/J), L, R, M, S, [/]
   useEffect(() => {
     if (!shortcutsEnabled) return;
 
@@ -775,9 +801,9 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         }
         return;
       }
-      if (e.key === 'm' || e.key === 'M') {
+      if ((e.key === 'm' || e.key === 'M') && onToggleMirror) {
         e.preventDefault();
-        handleToggleMirror();
+        onToggleMirror();
         return;
       }
       if (e.key === 's' || e.key === 'S') {
@@ -822,12 +848,12 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     shortcutsEnabled,
     playerReady,
     navigation,
+    onToggleMirror,
     handleTogglePlay,
     handleStepForward,
     handleStepBackward,
     handleToggleLoop,
     handleReset,
-    handleToggleMirror,
     handleToggleSetup,
     handleAdjustSpeed,
   ]);
@@ -876,7 +902,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     }
   }, [setupAlg]);
 
-  // Swipe horizontal seguro solo en cabecera y tira de secuencia (nunca en el visor 3D)
+  // Swipe horizontal solo en la cabecera (nunca en el visor 3D, para no robar el orbitado)
   const handleSwipeStart = useCallback((e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
     swipeStartRef.current = {
@@ -905,7 +931,6 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     [navigation]
   );
 
-  const stageAccent = STAGE_ACCENTS[selection.stage] ?? STAGE_ACCENTS.Notation;
   const previewStageFor2D: VisualStage =
     selection.visualStage ??
     (selection.stage === 'Notation' ||
@@ -916,6 +941,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
       : selection.stage);
   const isNotation = selection.stage === 'Notation';
   const canShowSetup = !isNotation || moves.length > 1;
+  const codeClass = STAGE_TEXT_CLASS[selection.stage] ?? 'text-ink-primary';
 
   const statusTagLabel = selection.isIntuitive
     ? 'Intuitivo'
@@ -927,328 +953,157 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
     ? '2-Look'
     : null;
 
-  const effectiveMastery: CaseMastery = mastery ?? 'unlearned';
-
-  const masteryMeta =
-    effectiveMastery === 'mastered'
-      ? {
-          label: 'Dominado',
-          className:
-            'border-default bg-elevated text-status-mastered hover:bg-hover',
-          title: 'Dominado · Toca para reiniciar estado',
-        }
-      : effectiveMastery === 'practicing'
-      ? {
-          label: 'Practicando',
-          className:
-            'border-default bg-elevated text-status-practicing hover:bg-hover',
-          title: 'Practicando · Toca para marcar como Dominado',
-        }
-      : {
-          label: 'Nuevo',
-          className:
-            'border-subtle bg-elevated text-ink-secondary hover:border-default hover:bg-hover hover:text-ink-primary',
-          title: 'Por aprender · Toca para marcar como Practicando',
-        };
+  const tagClass =
+    'shrink-0 rounded-[4px] bg-elevated px-1.5 py-0.5 text-[11px] font-medium leading-none text-ink-secondary';
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-subtle bg-surface shadow-rim">
-      {/* Bloque 1 — Cabecera del caso */}
-      <div
-        onTouchStart={handleSwipeStart}
-        onTouchEnd={handleSwipeEnd}
-        className="flex items-center gap-2 border-b border-subtle px-3.5 py-2.5 lg:py-2"
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+    <div className="flex flex-col overflow-clip rounded-lg border border-subtle bg-surface shadow-rim">
+      {/* Cabecera + escenario fijos: el cubo nunca sale de la vista al desplazar los controles */}
+      <div className="sticky top-0 z-10 bg-surface">
+        {/* Cabecera de solo lectura (desliza ← → para cambiar de caso) */}
+        <div
+          onTouchStart={handleSwipeStart}
+          onTouchEnd={handleSwipeEnd}
+          className="flex h-11 items-center gap-2 border-b border-subtle px-3.5 lg:h-10"
+        >
           <span
             translate="no"
-            className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${stageAccent.textClass}`}
+            className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${codeClass}`}
           >
             {selection.code}
           </span>
-          <h2 className="min-w-0 truncate text-sm font-semibold tracking-[-0.02em] text-ink-primary">
+          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold tracking-[-0.02em] text-ink-primary">
             {selection.title}
           </h2>
-          {statusTagLabel && (
-            <span className="hidden shrink-0 rounded-[4px] bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-secondary sm:inline-block">
-              {statusTagLabel}
+          {statusTagLabel && <span className={tagClass}>{statusTagLabel}</span>}
+          {isMirrored && (
+            <span className={tagClass} title="Espejo L↔R global activo">
+              Espejo
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {onCycleMastery && !isNotation && (
-            <button
-              type="button"
-              onClick={onCycleMastery}
-              title={masteryMeta.title}
-              aria-label={`Estado de aprendizaje: ${masteryMeta.label}. Toca para cambiar`}
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${masteryMeta.className}`}
-            >
-              {effectiveMastery === 'mastered' ? (
-                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-              ) : effectiveMastery === 'practicing' ? (
-                <CircleDot className="h-3.5 w-3.5" strokeWidth={1.75} />
-              ) : (
-                <Circle className="h-3.5 w-3.5" strokeWidth={1.75} />
-              )}
-              <span>{masteryMeta.label}</span>
-            </button>
+        {/* Escenario limpio: solo el cubo */}
+        <div className="relative h-[clamp(200px,30dvh,260px)] border-b border-subtle bg-viewport lg:h-48 xl:h-56">
+          <IsolatedTwistyHost ref={containerRef} hidden={viewMode !== '3D'} />
+
+          {viewMode === '2D' && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Cube2DPreview
+                alg={effectiveAlg}
+                stage={previewStageFor2D}
+                topFace={effectiveTopFace}
+                layerAnchor={isPrincipianteWhiteTop ? 'top' : 'bottom'}
+                borderless
+                className="h-44 w-44 p-2"
+              />
+            </div>
           )}
+
+          {viewMode === '3D' && !playerReady && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="font-mono text-xs text-ink-muted">
+                {initTimedOut
+                  ? 'No se pudo inicializar el visor 3D'
+                  : 'Cargando 3D…'}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Ajustes de vista con etiquetas explícitas, fuera del escenario */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-subtle px-3.5 py-2.5 lg:py-2">
+        <div className="flex items-center gap-2">
+          <span className={sectionLabel}>Arriba</span>
+          <Segmented
+            ariaLabel="Cara superior"
+            size="sm"
+            options={TOP_FACE_OPTIONS}
+            value={effectiveTopFace}
+            onChange={handleSetTopFace}
+          />
+        </div>
+
+        <Segmented
+          ariaLabel="Modo del visor"
+          size="sm"
+          options={VIEW_OPTIONS}
+          value={viewMode}
+          onChange={setViewMode}
+        />
+
+        {viewMode === '3D' && (
+          <div className="flex items-center gap-2">
+            <span className={sectionLabel}>Cámara</span>
+            <Segmented
+              ariaLabel="Ángulo de cámara"
+              size="sm"
+              options={CAMERA_OPTIONS}
+              value={cameraPreset}
+              onChange={setCameraPreset}
+            />
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {selection.stickering !== 'full' && (
+            <ToggleChip
+              size="sm"
+              pressed={forceFullStickering}
+              onClick={() => setForceFullStickering((prev) => !prev)}
+              label="Color completo"
+              title="Mostrar todos los stickers en lugar de solo la etapa"
+            />
+          )}
+          <ToggleChip
+            size="sm"
+            pressed={autoPlayEnabled}
+            onClick={handleToggleAutoPlay}
+            label="Auto-play"
+            title="Reproducir automáticamente al elegir un caso"
+          />
+        </div>
+      </div>
+
+      {/* Algoritmo + Setup: lo que se lee con el cubo en la mano */}
+      <div className="space-y-3 border-b border-subtle px-3.5 py-3 lg:space-y-2.5 lg:py-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className={sectionLabel}>Algoritmo</span>
+            <span
+              translate="no"
+              className="font-mono text-[11px] tabular-nums text-ink-muted"
+            >
+              {moves.length} HTM
+            </span>
+          </div>
           <button
             type="button"
             onClick={handleCopyAlg}
-            aria-label="Copiar algoritmo"
             title="Copiar algoritmo"
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-subtle bg-elevated px-2 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
+            className={btnSecondary('sm')}
           >
             {copied ? (
-              <Check
-                className="h-3.5 w-3.5 text-status-mastered"
-                strokeWidth={1.75}
-              />
+              <Check className="h-3.5 w-3.5 text-status-mastered" strokeWidth={1.75} />
             ) : (
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
             )}
             <span>{copied ? 'Copiado' : 'Copiar'}</span>
           </button>
         </div>
-      </div>
 
-      {/* Bloque 2 — Escenario 3D / 2D despejado */}
-      <div className="relative h-[clamp(195px,29dvh,250px)] border-b border-subtle bg-viewport lg:h-52 xl:h-60">
-        <IsolatedTwistyHost ref={containerRef} hidden={viewMode !== '3D'} />
-
-        {viewMode === '2D' && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Cube2DPreview
-              alg={effectiveAlg}
-              stage={previewStageFor2D}
-              topFace={effectiveTopFace}
-              layerAnchor={isPrincipianteWhiteTop ? 'top' : 'bottom'}
-              className="h-44 w-44 rounded-lg p-2"
+        {variantOptions.length > 1 && (
+          <div className="no-scrollbar -mx-3.5 overflow-x-auto px-3.5">
+            <Segmented
+              ariaLabel="Variante de algoritmo"
+              size="sm"
+              options={variantOptions}
+              value={String(selectedAlgIndex)}
+              onChange={(v) => setSelectedAlgIndex(Number(v))}
             />
           </div>
         )}
-
-        {viewMode === '3D' && !playerReady && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="font-mono text-xs text-ink-muted">
-              {initTimedOut
-                ? 'No se pudo inicializar el visor 3D'
-                : 'Cargando 3D…'}
-            </span>
-          </div>
-        )}
-
-        {/* Superior izquierda: etapa + HTM */}
-        <div
-          translate="no"
-          className="pointer-events-none absolute top-3 left-3.5 z-10 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-ink-muted"
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${stageAccent.dotClass}`} />
-          <span className="text-ink-secondary">{stageAccent.label}</span>
-          <span className="text-ink-muted">/</span>
-          <span>{moves.length} HTM</span>
-        </div>
-
-        {/* Superior derecha: conmutador limpio 3D | 2D */}
-        <div
-          translate="no"
-          role="radiogroup"
-          aria-label="Modo del visor"
-          className="absolute top-2.5 right-2.5 z-10 inline-flex rounded-md border border-subtle bg-surface p-0.5"
-        >
-          {(['3D', '2D'] as const).map((mode) => {
-            const active = viewMode === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setViewMode(mode);
-                }}
-                className={`h-7 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out lg:h-6 lg:px-2 ${
-                  active
-                    ? 'border border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                    : 'border border-transparent text-ink-secondary hover:text-ink-primary'
-                }`}
-              >
-                {mode}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Bloque 3 — Barra de utilidades etiquetada bajo el cubo (scroll horizontal en móvil, visible completa en escritorio) */}
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-subtle bg-surface px-3 py-2 lg:flex-wrap lg:overflow-visible lg:py-1.5">
-        <button
-          type="button"
-          onClick={handleToggleOrientation}
-          aria-label={
-            effectiveTopFace === 'yellow'
-              ? 'Cara superior Amarilla. Toca para cambiar a Blanca arriba'
-              : 'Cara superior Blanca. Toca para cambiar a Amarilla arriba'
-          }
-          className={utilityChipClass(false)}
-        >
-          <span
-            aria-hidden="true"
-            className={`h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
-              effectiveTopFace === 'yellow'
-                ? 'border-black/40 bg-[#EAB308]'
-                : 'border-black/30 bg-[#FAFAFA]'
-            }`}
-          />
-          <span>
-            {effectiveTopFace === 'yellow'
-              ? 'Amarilla arriba'
-              : 'Blanca arriba'}
-          </span>
-        </button>
-
-        {viewMode === '3D' && (
-          <div
-            translate="no"
-            role="group"
-            aria-label="Ángulo de cámara"
-            className="inline-flex h-9 shrink-0 items-center rounded-md border border-subtle bg-canvas p-0.5 lg:h-7"
-          >
-            {(['right', 'left', 'top'] as const).map((preset) => {
-              const active = cameraPreset === preset;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setCameraPreset(preset);
-                  }}
-                  aria-label={CAMERA_PRESETS[preset].label}
-                  aria-pressed={active}
-                  className={`h-full rounded-[4px] px-2 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
-                    active
-                      ? 'border border-strong bg-elevated text-ink-primary shadow-rim'
-                      : 'border border-transparent text-ink-secondary hover:text-ink-primary'
-                  }`}
-                >
-                  {CAMERA_PRESETS[preset].short}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={handleToggleMirror}
-          aria-pressed={isMirrored}
-          title="Espejo global izquierda ↔ derecha (M)"
-          className={utilityChipClass(isMirrored)}
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-          <span>Espejo L↔R</span>
-        </button>
-
-        {selection.stickering !== 'full' && (
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('selection');
-              setForceFullStickering((prev) => !prev);
-            }}
-            aria-pressed={forceFullStickering}
-            title="Alternar máscara de etapa o todos los colores"
-            className={utilityChipClass(forceFullStickering)}
-          >
-            <Layers className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span>{forceFullStickering ? 'Full color' : 'Solo etapa'}</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={handleToggleAutoPlay}
-          aria-pressed={autoPlayEnabled}
-          title={
-            autoPlayEnabled
-              ? 'Auto-play activo al seleccionar cada caso'
-              : 'Activar reproducción automática al seleccionar un caso'
-          }
-          className={utilityChipClass(autoPlayEnabled)}
-        >
-          <Play className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-          <span>Auto-play</span>
-        </button>
-      </div>
-
-      {/* Bloque 4 — Panel dual: Algoritmo (Karaoke) + Setup visible por defecto + Meta */}
-      <div
-        onTouchStart={handleSwipeStart}
-        onTouchEnd={handleSwipeEnd}
-        className="space-y-2.5 border-b border-subtle bg-surface px-3.5 py-3 lg:space-y-2 lg:py-2.5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-              Algoritmo
-            </span>
-            {availableAlgs.length > 1 && (
-              <div className="flex items-center gap-1">
-                {availableAlgs.map((algVariant, idx) => {
-                  const active = selectedAlgIndex === idx;
-                  const label =
-                    selection.altAlgLabels?.[idx] ??
-                    (idx === 0 ? 'Principal' : `Alt ${idx}`);
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      title={isMirrored ? mirrorAlgLR(algVariant) : algVariant}
-                      onClick={() => {
-                        triggerHaptic('selection');
-                        setSelectedAlgIndex(idx);
-                      }}
-                      className={`inline-flex h-6 shrink-0 items-center rounded-md border px-2 font-mono text-[11px] font-medium transition-colors duration-150 ease-expo-out ${
-                        active
-                          ? 'border-strong bg-elevated text-ink-primary shadow-rim'
-                          : 'border-subtle bg-canvas text-ink-secondary hover:border-default hover:text-ink-primary'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
-            {canShowSetup && (
-              <button
-                type="button"
-                onClick={handleToggleSetup}
-                aria-expanded={showSetup}
-                title="Mostrar u ocultar el algoritmo inverso de preparación (S)"
-                className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:bg-hover hover:text-ink-primary"
-              >
-                {showSetup ? (
-                  <EyeOff className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-                ) : (
-                  <Eye className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-                )}
-                <span>{showSetup ? 'Ocultar setup' : 'Mostrar setup'}</span>
-              </button>
-            )}
-            <span translate="no" className="text-ink-muted">
-              {Math.min(completedMoves, moves.length)}/{moves.length} HTM
-            </span>
-          </div>
-        </div>
 
         <AlgNotationBadges
           alg={effectiveAlg}
@@ -1258,102 +1113,102 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
           autoScroll
         />
 
-        {/* Setup (Inverso desde resuelto) visible por defecto y persistente */}
-        {canShowSetup && showSetup && (
-          <div className="flex items-center justify-between gap-2.5 border-t border-subtle pt-2.5">
-            <div className="min-w-0">
-              <span className="block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                Setup (inverso desde resuelto)
-              </span>
+        {canShowSetup && (
+          <div className="border-t border-subtle pt-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-baseline gap-2">
+                <span className={sectionLabel}>Setup</span>
+                <span className="truncate text-[11px] text-ink-muted">
+                  inverso desde resuelto
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {showSetup && (
+                  <button
+                    type="button"
+                    onClick={handleCopySetup}
+                    title="Copiar setup"
+                    className={btnSecondary('sm')}
+                  >
+                    {copiedSetup ? (
+                      <Check
+                        className="h-3.5 w-3.5 text-status-mastered"
+                        strokeWidth={1.75}
+                      />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    )}
+                    <span>{copiedSetup ? 'Copiado' : 'Copiar'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleToggleSetup}
+                  aria-expanded={showSetup}
+                  title="Mostrar u ocultar el setup (S)"
+                  className="inline-flex h-8 items-center rounded-md px-2 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:bg-hover hover:text-ink-primary lg:h-7"
+                >
+                  {showSetup ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+            </div>
+            {showSetup && (
               <p
                 translate="no"
-                className="mt-0.5 break-words font-mono text-xs tracking-wide tabular-nums text-ink-primary sm:text-[13px]"
+                className="mt-1.5 break-words font-mono text-[13px] tracking-wide tabular-nums text-ink-primary"
               >
                 {setupAlg}
               </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopySetup}
-              aria-label="Copiar setup inverso"
-              title="Copiar setup inverso"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-subtle bg-elevated px-2.5 font-mono text-[11px] font-medium text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary"
-            >
-              {copiedSetup ? (
-                <Check
-                  className="h-3.5 w-3.5 text-status-mastered"
-                  strokeWidth={1.75}
-                />
-              ) : (
-                <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-              )}
-              <span>{copiedSetup ? 'Copiado' : 'Copiar setup'}</span>
-            </button>
+            )}
           </div>
         )}
 
-        {/* Tira compacta de Agarre, AUF y enlace al video */}
         {(selection.grip || selection.auf || selection.videoUrl) && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-subtle pt-2 font-mono text-[11px] tabular-nums text-ink-secondary">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-subtle pt-2.5 text-xs">
+            <dl className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               {selection.grip && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-ink-muted">
-                    Agarre:
-                  </span>
-                  <span className="text-ink-primary">{selection.grip}</span>
+                <div className="flex items-baseline gap-1.5">
+                  <dt className={sectionLabel}>Agarre</dt>
+                  <dd className="text-ink-secondary">{selection.grip}</dd>
                 </div>
               )}
               {selection.auf && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-ink-muted">
-                    AUF:
-                  </span>
-                  <span className="text-ink-primary">{selection.auf}</span>
+                <div className="flex items-baseline gap-1.5">
+                  <dt className={sectionLabel}>AUF</dt>
+                  <dd className="text-ink-secondary">{selection.auf}</dd>
                 </div>
               )}
-            </div>
+            </dl>
             {selection.videoUrl && selection.videoTimestamp && (
               <a
                 href={selection.videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-subtle bg-elevated px-2 font-mono text-[11px] font-medium text-ink-primary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover"
+                className={btnSecondary('sm')}
               >
-                <span
-                  className={
-                    selection.stage === 'Principiante'
-                      ? 'text-accent-principiante'
-                      : 'text-accent-reducido'
-                  }
-                >
+                <span translate="no" className="font-mono tabular-nums text-ink-primary">
                   ▶ {selection.videoTimestamp}
                 </span>
-                <span className="text-ink-secondary">
-                  {selection.stage === 'Principiante'
-                    ? 'Video Cuby'
-                    : 'Video JS cuber'}
+                <span>
+                  {selection.stage === 'Principiante' ? 'Video Cuby' : 'Video JS cuber'}
                 </span>
-                <ExternalLink
-                  className="h-3 w-3 text-ink-muted"
-                  strokeWidth={1.75}
-                />
+                <ExternalLink className="h-3 w-3 text-ink-muted" strokeWidth={1.75} />
               </a>
             )}
           </div>
         )}
       </div>
 
-      {/* Bloque 5 — Consola de transporte táctil + Velocidad + Anterior/Siguiente */}
+      {/* Consola en la zona del pulgar */}
       <div className="space-y-2.5 border-b border-subtle px-3.5 py-3 lg:space-y-2 lg:py-2.5">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleReset}
             disabled={!playerReady}
-            aria-label="Reiniciar al inicio"
-            title="Reiniciar (R)"
-            className={CTRL_BTN}
+            aria-label="Volver al inicio"
+            title="Volver al inicio (R)"
+            className={TRANSPORT_BTN}
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -1364,18 +1219,17 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
             disabled={!playerReady || atStart}
             aria-label="Paso anterior"
             title="Paso anterior (←)"
-            className={CTRL_BTN}
+            className={TRANSPORT_BTN}
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
           </button>
 
-          {/* CTA principal único del estudio */}
           <button
             type="button"
             onClick={handleTogglePlay}
             disabled={!playerReady}
             title="Reproducir / Pausar (Espacio)"
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-cta px-3 text-sm font-semibold text-cta-ink transition-colors duration-150 ease-expo-out hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-40 lg:h-9 lg:text-xs"
+            className={`${btnPrimary} h-12 flex-1 px-3 lg:h-9 lg:text-xs`}
           >
             {isPlaying ? (
               <>
@@ -1392,36 +1246,11 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
 
           <button
             type="button"
-            onClick={handleToggleLoop}
-            disabled={!playerReady}
-            aria-pressed={isLooping}
-            aria-label={
-              isLooping
-                ? 'Desactivar bucle automático'
-                : 'Activar bucle automático'
-            }
-            title={
-              isLooping
-                ? 'Bucle activo · Se repite automáticamente (L)'
-                : 'Activar repetición en bucle (L)'
-            }
-            className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 font-mono text-xs font-medium shadow-rim transition-colors duration-150 ease-expo-out disabled:cursor-not-allowed disabled:text-ink-disabled disabled:opacity-50 lg:h-9 lg:px-2.5 lg:text-[11px] ${
-              isLooping
-                ? 'border-strong bg-elevated text-status-mastered'
-                : 'border-default bg-elevated text-ink-secondary hover:border-strong hover:bg-hover hover:text-ink-primary'
-            }`}
-          >
-            <Repeat className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="hidden min-[370px]:inline">Bucle</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleStepForward}
             disabled={!playerReady || atEnd}
             aria-label="Paso siguiente"
             title="Paso siguiente (→)"
-            className={CTRL_BTN}
+            className={TRANSPORT_BTN}
           >
             <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -1432,59 +1261,59 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
             disabled={!playerReady}
             aria-label="Ir al final"
             title="Ir al final"
-            className={`${CTRL_BTN} hidden sm:inline-flex`}
+            className={`${TRANSPORT_BTN} hidden sm:inline-flex`}
           >
             <SkipForward className="h-4 w-4" strokeWidth={1.75} />
           </button>
+
+          <button
+            type="button"
+            onClick={handleToggleLoop}
+            disabled={!playerReady}
+            aria-pressed={isLooping}
+            title="Repetir en bucle (L)"
+            className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium shadow-rim transition-colors duration-150 ease-expo-out disabled:cursor-not-allowed disabled:text-ink-disabled disabled:opacity-50 lg:h-9 ${
+              isLooping
+                ? 'border-strong bg-elevated text-ink-primary'
+                : 'border-default bg-elevated text-ink-secondary hover:border-strong hover:bg-hover hover:text-ink-primary'
+            }`}
+          >
+            <Repeat
+              className={`h-3.5 w-3.5 shrink-0 ${isLooping ? 'text-status-mastered' : ''}`}
+              strokeWidth={1.75}
+            />
+            <span>Bucle</span>
+          </button>
         </div>
 
-        {/* Selector de velocidad de 6 pasos (sin bloques blancos invasivos) */}
-        <div
-          translate="no"
-          role="radiogroup"
-          aria-label="Velocidad de reproducción"
-          className="grid grid-cols-6 gap-0.5 rounded-md border border-subtle bg-canvas p-0.5"
-        >
-          {SPEED_SEGMENTS.map((seg) => {
-            const active = Math.abs(tempoScale - seg.value) < 0.03;
-            return (
-              <button
-                key={seg.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setTempoScale(seg.value);
-                }}
-                className={`h-9 rounded-[4px] font-mono text-xs font-medium tabular-nums transition-colors duration-150 ease-expo-out lg:h-7 lg:text-[11px] ${
-                  active
-                    ? 'border border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                    : 'border border-transparent text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                }`}
-              >
-                {seg.label}
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          ariaLabel="Velocidad"
+          fill
+          options={SPEED_OPTIONS}
+          value={String(tempoScale)}
+          onChange={(v) => setTempoScale(Number(v))}
+        />
 
-        {/* Navegación continua Anterior / Siguiente sobre el mazo filtrado */}
+        {onSetMastery && !isNotation && (
+          <Segmented
+            ariaLabel="Estado de dominio"
+            fill
+            options={MASTERY_OPTIONS}
+            value={mastery ?? 'unlearned'}
+            onChange={onSetMastery}
+          />
+        )}
+
         {navigation && navigation.total > 1 && (
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={navigation.onPrev}
               aria-label="Caso anterior"
-              className="inline-flex h-11 min-w-0 flex-1 items-center justify-start gap-1.5 rounded-md border border-subtle bg-elevated px-3 font-mono text-xs text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:h-8"
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-start gap-1.5 rounded-md border border-subtle bg-surface px-3 font-mono text-xs tabular-nums text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:h-8"
             >
-              <ChevronLeft
-                className="h-4 w-4 shrink-0 text-ink-muted"
-                strokeWidth={1.75}
-              />
-              <span className="truncate">
-                {navigation.prevLabel ?? 'Anterior'}
-              </span>
+              <ChevronLeft className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
+              <span className="truncate">{navigation.prevLabel ?? 'Anterior'}</span>
             </button>
 
             <span
@@ -1498,39 +1327,27 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
               type="button"
               onClick={navigation.onNext}
               aria-label="Caso siguiente"
-              className="inline-flex h-11 min-w-0 flex-1 items-center justify-end gap-1.5 rounded-md border border-subtle bg-elevated px-3 font-mono text-xs text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:h-8"
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-end gap-1.5 rounded-md border border-subtle bg-surface px-3 font-mono text-xs tabular-nums text-ink-secondary transition-colors duration-150 ease-expo-out hover:border-default hover:bg-hover hover:text-ink-primary lg:h-8"
             >
-              <span className="truncate">
-                {navigation.nextLabel ?? 'Siguiente'}
-              </span>
-              <ChevronRight
-                className="h-4 w-4 shrink-0 text-ink-muted"
-                strokeWidth={1.75}
-              />
+              <span className="truncate">{navigation.nextLabel ?? 'Siguiente'}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
             </button>
           </div>
         )}
 
-        {/* Atajos de teclado Pro: solo en pantallas con teclado */}
-        <div className="hidden flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-ink-muted lg:flex">
+        <div className="hidden flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-ink-muted lg:flex">
           {[
             { keys: ['Espacio'], label: 'Play' },
             { keys: ['←', '→'], label: 'Paso' },
             { keys: ['↑', '↓'], label: 'Caso' },
             { keys: ['L'], label: 'Bucle' },
-            { keys: ['R'], label: 'Reset' },
-            { keys: ['M'], label: 'Espejo' },
             { keys: ['S'], label: 'Setup' },
+            { keys: ['M'], label: 'Espejo' },
             { keys: ['[', ']'], label: 'Vel.' },
           ].map((hint) => (
             <span key={hint.label} className="inline-flex items-center gap-1">
               {hint.keys.map((k) => (
-                <kbd
-                  key={k}
-                  className="rounded-[4px] border border-default bg-elevated px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums text-ink-secondary"
-                >
-                  {k}
-                </kbd>
+                <Kbd key={k}>{k}</Kbd>
               ))}
               <span>{hint.label}</span>
             </span>
@@ -1538,7 +1355,7 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         </div>
       </div>
 
-      {/* Detalles colapsables */}
+      {/* Reconocimiento (colapsable) */}
       <div>
         <button
           type="button"
@@ -1563,20 +1380,12 @@ export const CubeViewer: React.FC<CubeViewerProps> = ({
         {showDetails && (
           <dl className="space-y-3 border-t border-subtle px-3.5 py-3 text-[13px] leading-relaxed lg:text-xs">
             <div>
-              <dt className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                {isNotation ? 'Movimiento' : 'Reconocer'}
-              </dt>
-              <dd className="mt-1 text-ink-secondary">
-                {selection.recognition}
-              </dd>
+              <dt className={sectionLabel}>{isNotation ? 'Movimiento' : 'Reconocer'}</dt>
+              <dd className="mt-1 text-ink-secondary">{selection.recognition}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                {isNotation ? 'Dedos' : 'Ejecutar'}
-              </dt>
-              <dd className="mt-1 text-ink-secondary">
-                {selection.explanation}
-              </dd>
+              <dt className={sectionLabel}>{isNotation ? 'Dedos' : 'Ejecutar'}</dt>
+              <dd className="mt-1 text-ink-secondary">{selection.explanation}</dd>
             </div>
           </dl>
         )}

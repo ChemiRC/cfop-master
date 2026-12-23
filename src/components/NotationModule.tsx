@@ -12,6 +12,11 @@ import type {
   TopFaceColor,
 } from '../types/cfop';
 import { triggerHaptic } from '../utils/haptics';
+import {
+  Segmented,
+  sectionLabel,
+  type SegmentOption,
+} from './ui/controls';
 
 interface NotationModuleProps {
   selectedId: string;
@@ -26,6 +31,15 @@ const CATEGORY_ORDER: NotationCategory[] = [
   'slice',
   'wide',
   'rotation',
+];
+
+const CATEGORY_FILTER_OPTIONS: SegmentOption<'all' | NotationCategory>[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'basic', label: 'Básicos' },
+  { value: 'double', label: 'Dobles 180°' },
+  { value: 'slice', label: 'Capas medias' },
+  { value: 'wide', label: 'Doble capa' },
+  { value: 'rotation', label: 'Rotaciones' },
 ];
 
 /** Etiqueta compacta e independiente del idioma: sentido + grados */
@@ -114,33 +128,16 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
         </div>
       </section>
 
-      {/* Filtro de categorías sin bloques blancos */}
-      <div className="-mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-lg border border-subtle bg-surface p-1">
-          {(['all', ...CATEGORY_ORDER] as const).map((cat) => {
-            const active = activeCategory === cat;
-            const label =
-              cat === 'all' ? 'Todos' : NOTATION_CATEGORY_LABELS[cat].label;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setActiveCategory(cat);
-                }}
-                aria-pressed={active}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-md border px-3 text-xs transition-colors duration-150 ease-expo-out lg:h-8 ${
-                  active
-                    ? 'border-strong bg-elevated font-semibold text-ink-primary shadow-rim'
-                    : 'border-transparent font-medium text-ink-secondary hover:bg-hover hover:text-ink-primary'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Filtro de categorías unificado */}
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <Segmented
+          ariaLabel="Categorías de notación"
+          size="md"
+          options={CATEGORY_FILTER_OPTIONS}
+          value={activeCategory}
+          onChange={setActiveCategory}
+          className="bg-surface"
+        />
       </div>
 
       {/* Matrices de movimientos en retícula arquitectónica 1px */}
@@ -253,9 +250,7 @@ export const NotationModule: React.FC<NotationModuleProps> = ({
 
       {/* Leyenda de orientación sincronizada con topFace */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-subtle bg-surface px-4 py-3 shadow-rim">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-          Orientación
-        </span>
+        <span className={sectionLabel}>Orientación</span>
         {legendItems.map((item) => (
           <span
             key={item.face}
